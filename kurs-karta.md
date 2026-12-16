@@ -278,7 +278,7 @@ Kopplingar skrivs som `canvas_id`. Pilen i kedjan betyder "matar in i".
 - **Modul:** Projekt · **Status:** förslag infört 2026-12-15 (Kravspec), 14 fält
 - **Fält:** rad 1 Underlag `vem`, `arbetsplats`, `roll`, `forvantningar`, `lucka` (hämta från Svar, låt studenten bekräfta) · rad 2 Kravspec `bevisa`, `ge-mig`, `mottagare`, `ramar`, `leverans` (föreslå som ledtrådar utifrån rad 1, studenten bekräftar eller skriver om) · rad 3 Överlämning `lyckat`, `hjalp`, `en-mening`, `ide` (studentens egna ord) (alla `projekt.brief.*`)
 - **Vill förstå:** Ett uppdrag där kunden är studenten själv, så tydligt att Ville kan hjälpa till utan att ha gått kursen.
-- **Formulär (förslag 2026-12-15):** sidan "Kravspec · förslag" i FigJam You 2027. Tre rader: Underlag (vem, arbetsplats, roll, förväntningar, lucka, hämtas från Sheet och bekräftas), Kravspec (bevisa, ge-mig, mottagare, ramar, leverans, föreslås som ledtrådar), Överlämning (lyckat, hjälp, en mening till Ville, första idé). Fälten är ännu inte inlagda i Sheet.
+- **Formulär (förslag 2026-12-15):** sidan "Kravspec · förslag" i FigJam You 2027. Tre rader: Underlag (vem, arbetsplats, roll, förväntningar, lucka, hämtas från Sheet och bekräftas), Kravspec (bevisa, ge-mig, mottagare, ramar, leverans, föreslås som ledtrådar), Överlämning (lyckat, hjälp, en mening till Ville, första idé). Fälten finns i Sheetens Fält-flik.
 - **Underlag, var det hämtas:** `vem` = who.me.rotpassion i första hand, who.me.drivkrafter som reserv om rotpassionen saknas (säg då att den är tunn) · `arbetsplats` = what.target.topp3 (etta) · `roll` = what.target.roll, gärna med what.target.riktning som horisont · `forvantningar` = what.target.forvantningar · `lucka` = what.portfolio.saknas plus det som kom fram om gapet mellan roll och riktning.
 - **Beslut 2026-12-16:** Kravspec är briefen. Den äldre sexpunktslistan är struken, allt i den täcks av fälten ovan (vem jag är → `vem`, vart jag ska → `arbetsplats` + `roll`, vad som saknas → `lucka`, projektet → `bevisa` + `ide`, hjälp av Ville → `hjalp`, lyckat → `lyckat`).
 - **Ingångar:** "Om Ville bara läste en mening, vilken?" · "Vad skulle du be en mentor om?"
@@ -321,4 +321,4 @@ Intervjua inte aktivt där. Hjälp till om studenten ber om det.
 
 - Mättnadsflik i Sheet (förslag i avsnitt 5) eller räkna fram varje gång.
 - Skrivrätt för andra LLM:er än Claude. På sikt en egen MCP-server som läser kartan och skriver i Sheet.
-- Nya fält som ska in i Sheetens Fält-flik: `what.target.roll`, `what.target.riktning` och briefens 14 fält (`projekt.brief.*`, med `vem` i stället för `drivkrafter`).
+- Sheet och FigJam ska följa beslutet 2026-12-16: byt `projekt.brief.drivkrafter` till `projekt.brief.vem` i Fält-fliken och i Kravspec-rutan, och lägg till `what.target.riktning` (3c) i Fält-fliken och som ruta i Target.

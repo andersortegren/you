@@ -53,5 +53,5 @@ Nästa: Anders läser kartan och testar en intervju mot Alex Exempel.
 Ändrat: Briefens sexpunktslista struken, Kravspec är briefen. Fältet `projekt.brief.drivkrafter` heter nu `vem` och hämtar rotpassionen först, drivkrafter som reserv. Målroll i Target: `roll` (första jobbet, vardagen först) och nytt fält `riktning` (aspiration utan fast horisont); gapet tas i samtalet och matar briefens lucka och bevisa. kurs.yaml och seed.py flyttade till arkiv/.
 Filer: kurs-karta.md v0.3, README.md, arkiv/.
 Beslut: Sheet (Fält-fliken) är kursens struktur, kurs-karta.md dess logik. Ingen yaml underhålls.
-Öppet: Lägga in what.target.roll, what.target.riktning och briefens 14 fält i Sheetens Fält-flik.
+Öppet: Sheet och FigJam följer inte beslutet än: byt projekt.brief.drivkrafter till vem, lägg till what.target.riktning (3c).
 Nästa: Intervjutestet (Suckerpunch, Intervju i tretal).
