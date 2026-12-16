@@ -1,6 +1,6 @@
 ---
 namn: You · kurskarta för LLM-intervju
-version: 0.4 (2026-12-16, spår 3 personlighet med testsida, Golden Circle borttagen)
+version: 0.4.1 (2026-12-16, spår 3 personlighet med testsida, Golden Circle borttagen, Intervju i peer groups)
 källa_för: kursens logik (vad vi vill förstå, hur delarna hänger ihop, när bilden räcker)
 inte_källa_för: studentens svar (de bor i Google Sheet "You"), kursens fältlista (Sheet-fliken Fält)
 ---
@@ -158,8 +158,8 @@ Kopplingar skrivs som `canvas_id`. Pilen i kedjan betyder "matar in i".
 - **Behöver:** inget · **Matar:** what.target (jämförelse), how.relation (jämförelse)
 - **Mättnad:** låg = tomt · hög = alla fem besvarade. *Ingen mellannivå, och redigera aldrig i efterhand.*
 
-### start.intervju · Intervju i tretal
-- **Modul:** Start · **Utförande:** *Grupp*, 3 x 10 min · **Roll i kartan:** första speglingen via andra
+### start.intervju · Intervju i peer groups
+- **Modul:** Start · **Utförande:** *Grupp om tre*, 3 x 10 min · **Roll i kartan:** första speglingen via andra
 - **Vill förstå:** Hur studenten pratar om sig själv när någon lyssnar nyfiket. "Varför det?" är kärnan.
 - **Fält:** `bra-pa`, `roligt`, `som-bast`, `jobbigt`, `utbildning`, `varfor` (alla `start.intervju.*`)
 - **Ingångar:** Om gruppen redan gjort övningen: "Vad sa de andra som du inte väntat dig?" Annars kan du själv vara lyssnaren.
