@@ -131,7 +131,7 @@ Få syn på flera och förhoppningsvis nya perspektiv på dig själv och det som
 
 Momentet What är i kontrast till Who väldigt konkret. Målet är en hypotes om vilken roll du vill ha och på vilken arbetsplats.
 
-**Target Canvas** utforskar arbetsplatser och roller och matchar dem med dina behov och förväntningar. **Portfolio Canvas** inventerar din portfolio mot målet så att du ser dina starkaste projekt och vad som saknas. **Branschpanelerna** låter dig testa hypotesen mot människor som sitter där du vill vara.
+**Target Canvas** utforskar arbetsplatser och roller och matchar dem med dina behov och förväntningar. **Portfolio Canvas** inventerar din portfolio mot målet så att du ser dina starkaste projekt och vad som saknas. **Branschpanelerna** låter dig validera det du tror, och fråga om det du undrar, hos människor som redan vandrat banan.
 
 ### Target Canvas
 Utforska arbetsplatser och roller du tycker är intressanta och inventera dina förväntningar, för att förstå vilka som är mest relevanta för dig.
@@ -164,7 +164,7 @@ En rationell utvärdering av det du gjort, mot det mål du nu har. Vilka nycklar
 6. Saknas: Vilken nyckel har låga poäng överallt? Det är luckan som din brief ska fylla.
 
 ### Branschpaneler [ÄNDRAD]
-Testa din hypotes mot människor som sitter där du vill vara.
+Validera det du tror, eller fråga om det du undrar, hos människor som redan vandrat den bana du nu funderar på.
 
 **Utförande**
 - Lektion med inbjudna paneler: juniora och seniora.
