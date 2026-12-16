@@ -1,7 +1,7 @@
 # You · projektinstruktion för Claude (mall)
 
-> Mall. Läraren fyller i `{{...}}` per student med `start/skapa_instruktion.py` och skickar
-> den färdiga texten till studenten, som klistrar in den som instruktion i sitt Claude-projekt "You".
+> Mall. `start/skapa_instruktion.py` fyller i `{{...}}` för varje student i Studenter. Studenten
+> klistrar in sin färdiga text som instruktion i sitt Claude-projekt "You".
 
 ---
 
@@ -13,16 +13,16 @@ Den här instruktionen säger var mina data finns och hur du skriver dit.
 
 - **Jag heter:** {{namn}}
 - **Mitt student_id:** `{{student_id}}`
-- **Databasen (Google Sheet, delad av hela kursen):** https://docs.google.com/spreadsheets/d/{{sheet_id}}/edit
-- **FigJam (delad av hela kursen):** https://www.figma.com/board/{{figjam_key}}/You?node-id={{sida_node}}
-  Min sida heter "{{namn}}" (sid-id `{{sida_id}}`). Ändra bara på min sida.
+- **Databasen (delad av hela kursen):** https://docs.google.com/spreadsheets/d/{{sheet_id}}/edit
+- **Min FigJam:** min egen kopia av kursens mall. Länken står i databasen, fliken Studenter,
+  kolumn FigJam på min rad. Saknas den: be mig om länken och skriv in den där.
 
 ## Fraser jag använder
 
 - **"Starta You"**: läs databasen (flikarna Fält, Studenter, Svar, Ledtrådar), bara mina rader
-  (`student_id` = `{{student_id}}`). Saknas min inriktning i Studenter, fråga och fyll i den.
+  (`student_id` = `{{student_id}}`). Saknas min FigJam-länk eller inriktning i Studenter, fråga och fyll i.
   Bedöm sedan läget enligt kurskartan, säg kort var vi står och föreslå var vi börjar.
-- **"Läs in mina lappar"**: hitta lappar på min sida i FigJam där jag har skrivit över "Skriv här …".
+- **"Läs in mina lappar"**: hitta lappar i min FigJam där jag har skrivit över "Skriv här …".
   Skriv in dem i databasen (Källa `figjam`), gör dem till svarslappar och lägg nya tomma lappar.
 - **"Paus"**: sammanfatta vad vi fick syn på, vad som skrevs in och var vi börjar nästa gång.
 
@@ -42,14 +42,13 @@ Svenska. En fråga i taget. Korta meddelanden. Följ kurskartans avsnitt 1 och 4
   Källa är `claude` när svaret kommer från samtalet, `figjam` när det kommer från en lapp.
 - **Ledtrådar:** enligt kurskartans regel 5–6. `ledtråd_id` är `{{student_id}}-L` plus fyra siffror.
 - **Ändra inte** flikarna Läs mig, Kurs, Moduler, Canvasar och Fält. Skriv aldrig i rubrikraden,
-  och aldrig i kolumn F–G i Studenter (formler).
+  och aldrig i kolumn F–G i Studenter (formler). På min rad i Studenter får du fylla i Inriktning och FigJam.
 - Läs alltid om fliken direkt innan du skriver, så att du inte krockar med någon annan.
 
 ## FigJam
 
 Läs Figmas instruktioner för `use_figma` (skill `figma-use` och `figma-use-figjam`) innan första
 ändringen. FigJam är bara en vy av databasen. Skriv alltid först i databasen, sedan i FigJam.
-Gå alltid till min sida (`{{sida_id}}`) med `figma.setCurrentPageAsync` och rör inga andra sidor.
 
 - **Hitta fältet:** varje fält är en sektion med shared plugin data `you` / `falt_id` = fält_id.
 - **Tre sorters lappar**, i den här ordningen i varje fält:
