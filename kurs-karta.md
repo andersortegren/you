@@ -1,6 +1,6 @@
 ---
 namn: You · kurskarta för LLM-intervju
-version: 0.4.1 (2026-12-16, spår 3 personlighet med testsida, Golden Circle borttagen, Intervju i peer groups)
+version: 0.4.2 (FigJam-regel 8 med svar_id; 2026-12-16, spår 3 personlighet med testsida, Golden Circle borttagen, Intervju i peer groups)
 källa_för: kursens logik (vad vi vill förstå, hur delarna hänger ihop, när bilden räcker)
 inte_källa_för: studentens svar (de bor i Google Sheet "You"), kursens fältlista (Sheet-fliken Fält)
 ---
@@ -85,6 +85,19 @@ Studentens svar bor i Google Sheet **"You"** (`1l409RFUxKovyHe--to3XPcw-p9ESs8y5
    svar i `Svar`, sätt status `bekräftad` och fyll `Blev_svar_id`. Vid nej: `avfärdad`, radera inget.
 7. **Skriver du inte?** Om du saknar skrivrätt: avsluta samtalet med en lista per `fält_id`
    som studenten kan klistra in eller lägga som lappar.
+8. **FigJam: varje lapp bär sitt svar_id.** Når du studentens FigJam (Figma-connectorn), spegla varje rad du skriver
+   som en lapp, i samma tur, och märk den så att tavlan och databasen går att para ihop:
+   - Hitta fältet: sektionen vars `getSharedPluginData('you','falt_id')` är radens `fält_id` (namnet slutar på `· fält_id`).
+   - Svar = gul lapp (`r 1, g 0.851, b 0.4`). Ledtråd = lila lapp (`r 0.851, g 0.722, b 1`) med texten "Ledtråd: …".
+   - Sätt alltid `setSharedPluginData('you','svar_id', id)` (ledtråd: `'ledtrad_id'`) och `('you','student_id', id)`,
+     och döp lagret till samma id. Utan id är lappen förlorad för synken.
+   - Platshållare känns igen på `getSharedPluginData('you','platshallare') === 'ja'`, inte på texten.
+     Ordning i fältet: svar, sedan ledtrådar, sist två platshållare. Rutnät 3 kolumner à 264 px från (32, 132);
+     sektionen växer nedåt, och då flyttas fälten under den i samma kolumn lika mycket.
+   - Har studenten skrivit för hand på en platshållare: skriv raden i databasen med Källa `figjam`, sätt id, gör lappen gul
+     och lägg en ny platshållare.
+   - I början av varje samtal: jämför lapparnas id med databasen. Rader utan lapp läggs till (t.ex. testresultat med
+     Källa `test` eller `andra`), lappar utan id tas upp med studenten. Databasen vinner.
 
 ---
 
