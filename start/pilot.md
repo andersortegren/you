@@ -11,10 +11,11 @@ Mål: se vad paketeringen till studenter kräver, innan kursstart VT27. Intervju
 | Del | Var |
 |---|---|
 | Databasmall | Google Sheet "You · databasmall" (kopia av "You" med tomma Svar, Ledtrådar och Studenter) |
-| FigJam-mall | Egen FigJam-fil med sidan "Studentmall (tom)" från You 2027 |
+| FigJam-mall | FigJam "You pilot" (Y6boUJFeCkToHkfPQhsYGe), inklistrad från sidan "Studentmall (tom)" i You 2027 |
 | Projektinstruktion | `start/projektinstruktion.md` |
 | Kurskarta | `kurs-karta.md` |
 | Guide | `start/startguide.md` |
+| Studentvänd kopia | Drive-mappen "You · startpaket": databasmall, startguide (Doc), projektinstruktion (Doc), kurs-karta.md |
 
 ## Notera per steg
 Tid, var du fastnade, vad du fick gissa, och om något krävde lärarens hjälp.
@@ -30,6 +31,6 @@ Tid, var du fastnade, vad du fick gissa, och om något krävde lärarens hjälp.
 
 ## Kända frågor att pröva
 - Räcker gratiskontot i Claude för en hel session (meddelandegräns, connectors)?
-- Behåller FigJam-kopian sin plugin data (svar_id, falt_id) efter Duplicate?
+- Behåller FigJam-kopian sin plugin data (svar_id, falt_id) efter Duplicate? (Kopiera och klistra in mellan filer gör det, kontrollerat 2026-12-16.)
 - Hittar Claude rätt fält och lägger lappar rätt utan våra tidigare samtal som stöd?
 - Kursstrukturen kopieras in i varje students databas. Ändras Fält-fliken under kursen måste kopiorna uppdateras.

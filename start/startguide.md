@@ -13,15 +13,15 @@ Figma Education. Bocka av när du är klar.
 
 ## 2. Din databas
 
-- [ ] Öppna länken till databasmallen: LÄNK
-- [ ] Välj **Gör en kopia** och döp den till `You · ditt namn`.
+- [ ] Öppna [databasmallen](https://docs.google.com/spreadsheets/d/1i38zBGgWKUARA_L5qwuVOjs4qm4UEfmUgk0MvJw39H4/copy). Du får frågan om att göra en kopia.
+- [ ] Döp kopian till `You · ditt namn` och välj **Gör en kopia**.
 - [ ] Kopiera länken till din kopia. Du behöver den i steg 5.
 
 Databasen är din. Där hamnar allt du svarar, och där kan du alltid rätta eller ta bort.
 
 ## 3. Din FigJam
 
-- [ ] Öppna länken till FigJam-mallen: LÄNK
+- [ ] Öppna [FigJam-mallen](https://www.figma.com/board/Y6boUJFeCkToHkfPQhsYGe/You-pilot).
 - [ ] Välj **Duplicate** (eller *Duplicera*) så att du får en egen kopia.
 - [ ] Flytta kopian till ditt **Education-team** (filmenyn, *Move to project*). Den måste ligga där.
 - [ ] Kopiera länken till din FigJam.
@@ -34,9 +34,9 @@ Databasen är din. Där hamnar allt du svarar, och där kan du alltid rätta ell
 
 - [ ] Koppla **Figma** och **Google Drive** i Claude: Inställningar, Connectors. Logga in när du blir ombedd.
 - [ ] Skapa ett projekt som heter **You**.
-- [ ] Klistra in projektinstruktionen som instruktion i projektet: LÄNK
+- [ ] Öppna [projektinstruktionen](https://docs.google.com/document/d/1cnFaoCTFSWe6MNridPGMYFnra3klNfXmgJEKEGnuvsw/edit), kopiera texten under strecket och klistra in den som instruktion i projektet.
 - [ ] Fyll i dina två länkar och ditt student_id överst i instruktionen.
-- [ ] Ladda upp filen `kurs-karta.md` till projektet: LÄNK
+- [ ] Ladda ner [kurs-karta.md](https://drive.google.com/file/d/1NpBr8zzPhboH57C0UVA3oYV-nXuiREX1/view) och ladda upp den till projektets filer.
 
 ## 6. Starta
 
