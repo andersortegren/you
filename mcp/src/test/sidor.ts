@@ -59,7 +59,7 @@ export function test(id: "bigfive" | "riasec" | "varden", tillbaka: string): str
   const titel = { bigfive: "Big Five", riasec: "Intressen (RIASEC)", varden: "Värdekort" }[id];
   const lead = {
     bigfive: "Beskriv dig själv som du är i dag, inte som du vill vara. Svara snabbt, första känslan är oftast rätt.",
-    riasec: "Hur gärna skulle du göra det här? Tänk inte på utbildning eller lön. Nästan alla på Berghs får K högst, det intressanta är bokstav två och tre.",
+    riasec: "Här är 60 arbetsuppgifter. Hur gärna skulle du göra var och en som jobb? Tänk inte på om du har utbildningen för det eller vad det betalar, bara på hur lockande det känns. Svara snabbt.",
     varden:
       "Här är 20 påståenden om jobb. Ge vart och ett en siffra från 5 (viktigast för dig) till 1 (minst viktigt). Varje siffra ska användas exakt fyra gånger, så du måste välja bort. Räknaren nedanför följer med när du scrollar och visar hur många du har kvar av varje siffra.",
   }[id];
