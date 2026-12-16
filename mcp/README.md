@@ -13,6 +13,7 @@ Ger Claude och ChatGPT tillgång till kursens kunskap (`kurs-karta.md`) och stud
 | `skriv_svar` | Lägger till svar (`<student_id>-0001` …). Skriver aldrig över |
 | `foresla_ledtrad` | Lägger till ledtråd (`<student_id>-L0001`), status förslag |
 | `uppdatera_ledtrad` | Sätter bekräftad/avfärdad och Blev_svar_id |
+| `mina_lankar` | Studentens testsida och Andras bild-länk, plus meddelandet att skicka |
 
 Prompten `intervju` startar ett samtal (syns som snabbkommando i Claude).
 
@@ -20,7 +21,14 @@ Prompten `intervju` startar ett samtal (syns som snabbkommando i Claude).
 
 - Student: `https://<worker>/mcp/<student_id>/<nyckel>`. Nyckeln räknas fram ur `LINK_SECRET`,
   så länken ger bara åtkomst till den studentens rader. Läcker en länk: byt `LINK_SECRET`, alla länkar byts.
-- Lärare: `https://<worker>/larare/<LINK_SECRET>` listar alla studenter i Studenter-fliken med sina länkar.
+- Testsida: `https://<worker>/test/<student_id>/<testnyckel>`. Big Five (120), RIASEC (60) och värdekort (20)
+  för Me Canvas spår 3. Poängen räknas på servern och bara resultatet skrivs till Svar
+  (`who.me.personlighet`, Källa `test`), en rad per domän/resultat. Enskilda svar sparas inte.
+- Andras bild: `https://<worker>/andra/<student_id>/<andranyckel>`. 20 påståenden (Mini-IPIP i tredje person)
+  och tre öppna frågor, skrivs till `who.me.andras-bild` med Källa `andra`. Namnet på den som svarar sparas inte.
+- Test- och andranyckeln är egna HMAC-nycklar, så en delad testlänk ger inte åtkomst till MCP:n.
+  Frågorna ligger i `src/test/` (svensk Big Five från `@alheimsins/b5-johnson-120-ipip-neo-pi-r`, MIT).
+- Lärare: `https://<worker>/larare/<LINK_SECRET>` listar alla studenter i Studenter-fliken med MCP-, test- och Andras bild-länkar.
 
 ## Driftsättning
 

@@ -1,0 +1,137 @@
+// HTML för testsidorna. En mall, tre lägen: likert (Big Five, RIASEC), kort (värden) och andra (Andras bild).
+
+import { BIGFIVE } from "./bigfive-sv.ts";
+import { KORT, MINI_IPIP, OPPNA, RELATIONER, RIASEC, SKALA_GARNA, SKALA_STAMMER } from "./fragor.ts";
+
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const data = (o: unknown) => JSON.stringify(o).replace(/</g, "\\u003c");
+
+const CSS = `
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1e1e1e;background:#fbf7ec}
+main{max-width:720px;margin:0 auto;padding:32px 20px 80px}h1{font-size:32px;margin:0 0 8px}h2{font-size:20px;margin:32px 0 8px}
+p.lead{color:#555;margin:0 0 24px}.kort{background:#fff;border-radius:12px;padding:16px 18px;margin:0 0 12px;box-shadow:0 1px 2px #0001}
+.q{font-weight:600;margin:0 0 10px}.skala{display:flex;gap:6px;flex-wrap:wrap}
+.skala button{flex:1 1 0;min-width:96px;padding:10px 6px;border:1px solid #d9d2c0;background:#fff;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+.skala button.vald{background:#1e1e1e;color:#fff;border-color:#1e1e1e}
+.rad{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px}
+.knapp{display:inline-block;padding:12px 22px;border-radius:999px;border:0;background:#1e1e1e;color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.knapp:disabled{opacity:.3;cursor:default}.knapp.ljus{background:#fff;color:#1e1e1e;border:1px solid #1e1e1e}
+.mätare{height:6px;background:#eee3c6;border-radius:3px;overflow:hidden;margin:0 0 20px}.mätare div{height:100%;background:#f2c14e}
+.räkna{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}.räkna span{padding:4px 10px;border-radius:999px;background:#fff;font-size:14px}
+.räkna span.ok{background:#cdebd3}.fel{color:#b3261e;font-weight:600}textarea,select{width:100%;font:inherit;padding:10px;border:1px solid #d9d2c0;border-radius:8px}
+textarea{min-height:90px}ul.res{padding-left:20px}li{margin:6px 0}.liten{font-size:14px;color:#666}
+blockquote{margin:0;padding:12px 16px;background:#fff;border-left:4px solid #f2c14e;border-radius:4px}`;
+
+function sida(titel: string, kropp: string): string {
+  return `<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>${esc(titel)} · You</title><style>${CSS}</style></head><body><main>${kropp}</main></body></html>`;
+}
+
+export function meny(o: { fornamn: string; bas: string; andraUrl: string; gjort: string[] }): string {
+  const t = (id: string, namn: string, tid: string, om: string) =>
+    `<div class="kort"><div class="q">${namn}${o.gjort.includes(id) ? " ✓" : ""}</div><p class="liten">${tid}. ${om}</p>
+<a class="knapp" href="${esc(o.bas)}/${id}">${o.gjort.includes(id) ? "Gör om" : "Starta"}</a></div>`;
+  const medd = `Hej! I en kurs på Berghs ska jag ta reda på hur andra ser mig. Det tar ungefär 5 minuter. Var ärlig, det hjälper mig mer än att vara snäll, och det bedöms inte. ${o.andraUrl}`;
+  return sida(
+    "Personlighet",
+    `<h1>Hej ${esc(o.fornamn)}</h1>
+<p class="lead">Tre tester för Me Canvas, spår 3. De säger inte vem du är, men ger dig ord för hur du fungerar. Resultaten bedöms aldrig. Gör dem gärna vid olika tillfällen. Resultatet sparas i din databas, och sedan pratar du med Claude om vad som stämmer och vad som skaver.</p>
+${t("bigfive", "Big Five", "120 påståenden, ca 15 min", "Fem stora personlighetsdrag och trettio fasetter.")}
+${t("riasec", "Intressen (RIASEC)", "60 arbetsuppgifter, ca 7 min", "Vilken sorts arbete du dras till. Ger en Holland-kod med tre bokstäver.")}
+${t("varden", "Värdekort", "20 kort, ca 10 min", "Vad ett jobb måste ge dig. Du måste välja, det är poängen.")}
+<h2>Andras bild</h2>
+<p>Skicka det här till din buddy och till en person utanför Berghs som har sett dig arbeta.</p>
+<blockquote id="m">${esc(medd)}</blockquote>
+<p><button class="knapp ljus" onclick="navigator.clipboard.writeText(document.getElementById('m').innerText).then(()=>this.textContent='Kopierat')">Kopiera meddelandet</button></p>`,
+  );
+}
+
+type Lage =
+  | { typ: "likert"; fragor: string[]; skala: string[]; perSida: number }
+  | { typ: "kort"; kort: { id: string; text: string }[] }
+  | { typ: "andra"; fragor: string[]; skala: string[]; oppna: { id: string; fraga: string }[]; relationer: string[]; vem: string };
+
+export function test(id: "bigfive" | "riasec" | "varden", tillbaka: string): string {
+  const titel = { bigfive: "Big Five", riasec: "Intressen (RIASEC)", varden: "Värdekort" }[id];
+  const lead = {
+    bigfive: "Beskriv dig själv som du är i dag, inte som du vill vara. Svara snabbt, första känslan är oftast rätt.",
+    riasec: "Hur gärna skulle du göra det här? Tänk inte på utbildning eller lön. Nästan alla på Berghs får K högst, det intressanta är bokstav två och tre.",
+    varden: "I mitt drömjobb är det viktigt att … Lägg exakt fyra kort i varje kolumn, från 5 (viktigast) till 1 (minst viktigt).",
+  }[id];
+  const lage: Lage =
+    id === "bigfive"
+      ? { typ: "likert", fragor: BIGFIVE.map((f) => f[0]), skala: SKALA_STAMMER, perSida: 10 }
+      : id === "riasec"
+        ? { typ: "likert", fragor: RIASEC.map((f) => f[0]), skala: SKALA_GARNA, perSida: 12 }
+        : { typ: "kort", kort: KORT.map((k) => ({ id: k.id, text: k.text })) };
+  return sida(titel, `<h1>${titel}</h1><p class="lead">${esc(lead)}</p><div id="app"></div>
+<p class="liten"><a href="${esc(tillbaka)}">Tillbaka</a></p><script>const LAGE=${data(lage)};${JS}</script>`);
+}
+
+export function andraSida(fornamn: string): string {
+  const n = (s: string) => s.replace(/\{n\}/g, fornamn);
+  const lage: Lage = {
+    typ: "andra",
+    fragor: MINI_IPIP.map((f) => n(f[0])),
+    skala: ["Stämmer inte alls", "Stämmer dåligt", "Varken eller", "Stämmer bra", "Stämmer helt"],
+    oppna: OPPNA.map((o) => ({ id: o.id, fraga: n(o.fraga) })),
+    relationer: RELATIONER,
+    vem: `Vem är du för ${fornamn}?`,
+  };
+  return sida(`Hur ser du ${fornamn}?`, `<h1>Hur ser du ${esc(fornamn)}?</h1>
+<p class="lead">${esc(fornamn)} går kursen You på Berghs och vill veta hur andra ser hen. Det tar ungefär 5 minuter. Svara på hur ${esc(fornamn)} brukar vara, inte hur hen borde vara. Var ärlig, det hjälper mer än att vara snäll. Ditt namn sparas inte, bara hur ni känner varandra.</p>
+<div id="app"></div><script>const LAGE=${data(lage)};${JS}</script>`);
+}
+
+// Klientkoden. Sparar svaren i webbläsaren så att man kan stänga och fortsätta.
+const JS = `
+const app=document.getElementById('app'),NYCKEL='you:'+location.pathname;
+let st=JSON.parse(localStorage.getItem(NYCKEL)||'null')||{svar:[],kort:{},sida:0,relation:'',oppna:{}};
+const spara=()=>localStorage.setItem(NYCKEL,JSON.stringify(st));
+const h=(t,a={},...b)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of b.flat())e.append(c);return e};
+function skala(i,sk){return h('div',{class:'skala'},sk.map((t,j)=>h('button',{class:st.svar[i]===j+1?'vald':'',onclick:()=>{st.svar[i]=j+1;spara();rita()}},t)))}
+async function skicka(kropp){
+  const knapp=document.querySelector('#skicka');if(knapp){knapp.disabled=true;knapp.textContent='Sparar …'}
+  try{const r=await fetch(location.pathname,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(kropp)});
+    const d=await r.json();if(!r.ok)throw new Error(d.fel||'Något gick fel');
+    localStorage.removeItem(NYCKEL);
+    app.replaceChildren(h('div',{class:'kort'},h('div',{class:'q'},'Sparat i databasen'),h('ul',{class:'res'},d.rader.map(t=>h('li',{},t))),
+      h('p',{},LAGE.typ==='andra'?'Tack! Det här hjälper verkligen.':'Gå tillbaka till Claude och säg att du är klar, så pratar ni om vad som stämmer och vad som skaver.')));
+    scrollTo(0,0);
+  }catch(e){if(knapp){knapp.disabled=false;knapp.textContent='Försök igen'}app.append(h('p',{class:'fel'},e.message))}
+}
+function rita(){
+  const L=LAGE;app.replaceChildren();
+  if(L.typ==='likert'){
+    const n=L.fragor.length,sidor=Math.ceil(n/L.perSida),s=Math.min(st.sida,sidor-1),fr=s*L.perSida,til=Math.min(n,fr+L.perSida);
+    const klara=st.svar.filter(Boolean).length;
+    app.append(h('div',{class:'mätare'},h('div',{style:'width:'+(100*klara/n)+'%'})));
+    for(let i=fr;i<til;i++)app.append(h('div',{class:'kort'},h('div',{class:'q'},(i+1)+'. '+L.fragor[i]),skala(i,L.skala)));
+    let allt=true;for(let i=fr;i<til;i++)if(!st.svar[i])allt=false;
+    const sista=s===sidor-1;
+    const fram=sista?h('button',{class:'knapp',id:'skicka',onclick:()=>skicka({svar:st.svar})},'Spara resultatet')
+                    :h('button',{class:'knapp',onclick:()=>{st.sida=s+1;spara();rita();scrollTo(0,0)}},'Nästa');
+    fram.disabled=sista?klara<n:!allt;
+    app.append(h('div',{class:'rad'},h('span',{class:'liten'},'Sida '+(s+1)+' av '+sidor),
+      s>0?h('button',{class:'knapp ljus',onclick:()=>{st.sida=s-1;spara();rita();scrollTo(0,0)}},'Bakåt'):'',fram));
+  } else if(L.typ==='kort'){
+    const antal=[1,2,3,4,5].map(k=>Object.values(st.kort).filter(v=>v===k).length);
+    app.append(h('div',{class:'räkna'},[5,4,3,2,1].map(k=>h('span',{class:antal[k-1]===4?'ok':''},'Kolumn '+k+': '+antal[k-1]+'/4'))));
+    for(const k of L.kort)app.append(h('div',{class:'kort'},h('div',{class:'q'},'… '+k.text),
+      h('div',{class:'skala'},[5,4,3,2,1].map(c=>h('button',{class:st.kort[k.id]===c?'vald':'',onclick:()=>{st.kort[k.id]=c;spara();rita()}},String(c)+(c===5?' viktigast':c===1?' minst':''))))));
+    const ok=antal.every(a=>a===4);
+    const b=h('button',{class:'knapp',id:'skicka',onclick:()=>skicka({svar:st.kort})},'Spara resultatet');b.disabled=!ok;
+    app.append(h('div',{class:'rad'},h('span',{class:'liten'},ok?'Klart att spara':'Exakt fyra kort i varje kolumn'),b));
+  } else {
+    const sel=h('select',{onchange:e=>{st.relation=e.target.value;spara();rita()}},h('option',{value:''},'Välj …'),L.relationer.map(r=>{const o=h('option',{value:r},r);if(st.relation===r)o.selected=true;return o}));
+    app.append(h('div',{class:'kort'},h('div',{class:'q'},L.vem),sel));
+    L.fragor.forEach((f,i)=>app.append(h('div',{class:'kort'},h('div',{class:'q'},(i+1)+'. '+f),skala(i,L.skala))));
+    for(const o of L.oppna){const ta=h('textarea',{oninput:e=>{st.oppna[o.id]=e.target.value;spara()}});ta.value=st.oppna[o.id]||'';
+      app.append(h('div',{class:'kort'},h('div',{class:'q'},o.fraga),ta))}
+    const ok=st.relation&&L.fragor.every((_,i)=>st.svar[i]);
+    const b=h('button',{class:'knapp',id:'skicka',onclick:()=>skicka({svar:st.svar,relation:st.relation,oppna:st.oppna})},'Skicka');b.disabled=!ok;
+    app.append(h('div',{class:'rad'},h('span',{class:'liten'},ok?'':'Svara på alla påståenden och välj vem du är för '+L.vem.slice(14,-1)),b));
+  }
+}
+rita();`;
