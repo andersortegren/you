@@ -170,9 +170,50 @@ Värdet står inte på lappen (det ska inte styra), Claude eller ett formulär r
 
 ## 4. Andras bild (Andras bild)
 
-Förslag: Mini-IPIP (20 påståenden ur samma IPIP-pool, public domain) omskrivna i tredje person,
-*"[Namn] oroar sig över saker"*. Buddyn och en person utanför Berghs fyller i. Ger fem domänpoäng (4–20)
-som jämförs med studentens egna, omräknade till samma skala. Översättning görs när du godkänt riktningen ovan.
+Två delar: en kort skattning som går att jämföra med studentens Big Five, och tre öppna frågor
+som ger exempel att prata om.
+
+**Vem:** två personer som har sett studenten arbeta, buddyn och en person utanför Berghs.
+Inte bara nära vänner, de är oftast för snälla.
+
+**Del 1 · 20 påståenden.** Mini-IPIP (Donnellan m.fl. 2006, public domain), skrivna om i tredje person.
+*Hur väl stämmer det här på [namn], som hen brukar vara?* 1–5 (*Stämmer inte alls … Stämmer helt*).
+(−) = omvänd poäng (6 minus svaret). Fyra påståenden per domän, 4–20 poäng. Jämför med studentens egen
+Big Five genom att dela båda med max (20 resp. 120) och prata om skillnaden, inte om exakta tal.
+
+| Domän | Påstående |
+|---|---|
+| Extraversion | [Namn] är festens medelpunkt. |
+| Extraversion | [Namn] pratar med många olika människor på fester. |
+| Extraversion | [Namn] pratar inte så mycket. (−) |
+| Extraversion | [Namn] håller sig i bakgrunden. (−) |
+| Vänlighet | [Namn] känner med andra när de mår dåligt. |
+| Vänlighet | [Namn] känner av andras känslor. |
+| Vänlighet | [Namn] är inte intresserad av andras problem. (−) |
+| Vänlighet | [Namn] bryr sig inte så mycket om andra. (−) |
+| Samvetsgrannhet | [Namn] gör sysslor direkt. |
+| Samvetsgrannhet | [Namn] gillar ordning. |
+| Samvetsgrannhet | [Namn] glömmer ofta att lägga tillbaka saker där de ska vara. (−) |
+| Samvetsgrannhet | [Namn] ställer ofta till det. (−) |
+| Stresskänslighet | [Namn] har ofta humörsvängningar. |
+| Stresskänslighet | [Namn] blir lätt upprörd. |
+| Stresskänslighet | [Namn] är avslappnad för det mesta. (−) |
+| Stresskänslighet | [Namn] är sällan nedstämd. (−) |
+| Öppenhet | [Namn] har livlig fantasi. |
+| Öppenhet | [Namn] har svårt att förstå abstrakta idéer. (−) |
+| Öppenhet | [Namn] är inte intresserad av abstrakta idéer. (−) |
+| Öppenhet | [Namn] har inte så bra fantasi. (−) |
+
+**Del 2 · tre öppna frågor** (inspirerat av *Reflected Best Self*, Roberts m.fl. 2005):
+1. Berätta om ett tillfälle när [namn] var som bäst. Vad gjorde hen?
+2. Vad kan man alltid räkna med [namn] för?
+3. Vad borde [namn] göra mer av, eller mindre av?
+
+**Meddelande att skicka** (står också i instruktionen):
+> Hej! I en kurs på Berghs ska jag ta reda på hur andra ser mig. Det tar ungefär 5 minuter. Var ärlig, det hjälper mig mer än att vara snäll, och det bedöms inte. Svara på påståendena om hur jag brukar vara, inte hur jag borde vara.
+
+**Claude:** fråga först vad studenten *tror* att de andra svarade, sedan vad de faktiskt svarade.
+Öppna frågorna är ofta guldet, koppla svaren till Spår 1 (styrkor) och Spår 2 (drivkrafter).
 
 ---
 
