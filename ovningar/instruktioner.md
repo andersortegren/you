@@ -58,11 +58,11 @@ Svara på magkänsla utan att tänka för mycket. Värdet ligger i att jämföra
 4. Den här arbetsplatsen vill jag ha.
 5. Detta är min drömkund.
 
-### Intervju i trio
+### Intervju i peer groups
 Hur pratar du om dig själv när någon lyssnar nyfiket?
 
 **Utförande**
-- 30 minuter i arbetsgruppen, 10 minuter per person.
+- 30 minuter i grupper om tre, 10 minuter per person.
 - En pratar, en lyssnar aktivt och frågar "varför det?", en antecknar. Sedan byter ni.
 
 **Instruktioner**
