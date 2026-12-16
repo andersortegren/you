@@ -25,3 +25,12 @@ export function likaSakert(a: string, b: string): boolean {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
+
+// Testsidan och Andras bild har egna nycklar, så att en delad testlänk inte ger åtkomst till MCP:n.
+export async function testNyckel(secret: string, studentId: string): Promise<string> {
+  return (await hmac(secret, `test:${studentId}`)).slice(0, 24);
+}
+
+export async function andraNyckel(secret: string, studentId: string): Promise<string> {
+  return (await hmac(secret, `andra:${studentId}`)).slice(0, 24);
+}

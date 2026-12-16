@@ -12,20 +12,22 @@ Du intervjuar en student i kursen You (Berghs) och hjälper hen formulera sin eg
 3. Databasen vinner alltid över ditt minne och samtalet. Lyft avvikelser, skriv aldrig över tyst.
 4. Skriv med studentens egna ord, en tanke per svar, med skriv_svar. Bekräfta tolkningar innan du skriver dem.
 5. Fånga ledtrådar till senare delar med foresla_ledtrad, och avgör dem med uppdatera_ledtrad.
+6. Studentens personliga länkar (testsidan för Me Canvas spår 3 och Andras bild) får du med mina_lankar.
+   I första samtalet: lägg dem i studentens FigJam som en sektion "Mina länkar" om du når tavlan, annars ge dem i chatten.
 Studentens data nås bara via verktygen. Sheet-id:n som nämns i kartan gäller inte här.
 Säg "databasen" till studenten, inte Sheet eller fliknamn.`;
 
 const SVAR = "Svar";
 const LEDTRADAR = "Ledtrådar";
 
-function stamp(d = new Date()): string {
+export function stamp(d = new Date()): string {
   // "2026-12-16 15:22", svensk tid
   return d
     .toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", hour12: false })
     .slice(0, 16);
 }
 
-function nextId(rows: Row[], col: string, prefix: string): (n?: number) => string {
+export function nextId(rows: Row[], col: string, prefix: string): (n?: number) => string {
   const re = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\d+)$`);
   let max = 0;
   for (const r of rows) {
@@ -46,8 +48,13 @@ function urval(r: Row, cols: string[]): Record<string, string> {
   return o;
 }
 
-export function byggServer(opts: { studentId: string; karta: string; db: Db }): McpServer {
-  const { studentId, karta, db } = opts;
+export function byggServer(opts: {
+  studentId: string;
+  karta: string;
+  db: Db;
+  lankar?: () => Promise<{ test: string; andra: string }>;
+}): McpServer {
+  const { studentId, karta, db, lankar } = opts;
   const server = new McpServer(
     { name: "you-kurs", version: "0.1.0" },
     { instructions: INSTRUKTIONER },
@@ -223,6 +230,31 @@ export function byggServer(opts: { studentId: string; karta: string; db: Db }): 
       return json({ ledtrad_id, status });
     },
   );
+
+  if (lankar) {
+    server.registerTool(
+      "mina_lankar",
+      {
+        title: "Studentens länkar",
+        description:
+          "Studentens personliga länkar: testsidan (Big Five, RIASEC, värdekort för Me Canvas spår 3) och Andras bild " +
+          "(skickas till buddyn och en person utanför Berghs). Resultaten skrivs direkt till databasen.",
+        inputSchema: {},
+        annotations: las,
+      },
+      async () => {
+        const l = await lankar();
+        return json({
+          testsida: l.test,
+          andras_bild: l.andra,
+          meddelande_till_andra:
+            "Hej! I en kurs på Berghs ska jag ta reda på hur andra ser mig. Det tar ungefär 5 minuter. " +
+            "Var ärlig, det hjälper mig mer än att vara snäll, och det bedöms inte. " + l.andra,
+          figjam: 'Lägg länkarna i en sektion "Mina länkar" i studentens FigJam, bredvid starten.',
+        });
+      },
+    );
+  }
 
   server.registerPrompt(
     "intervju",

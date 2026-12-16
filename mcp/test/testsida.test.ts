@@ -1,0 +1,120 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { hantera } from "../src/app.ts";
+import { andraNyckel, studentNyckel, testNyckel } from "../src/auth.ts";
+import { BIGFIVE } from "../src/test/bigfive-sv.ts";
+import { KORT, MINI_IPIP, RIASEC } from "../src/test/fragor.ts";
+import { bigFive, riasec, varden, andra, Ogiltigt } from "../src/test/poang.ts";
+import type { Db, Row } from "../src/sheets.ts";
+
+class FakeDb implements Db {
+  tabs: Record<string, { header: string[]; rows: string[][] }> = {
+    Studenter: { header: ["student_id", "Namn"], rows: [["pilot", "Pia Pilot"]] },
+    Svar: {
+      header: ["svar_id", "student_id", "fält_id", "Text", "Rad", "Kolumn", "Källa", "Skapad", "Ändrad"],
+      rows: [["pilot-0001", "pilot", "who.me.styrkor", "Ser mönster", "", "", "claude", "", ""]],
+    },
+  };
+  async read(tab: string): Promise<Row[]> {
+    const t = this.tabs[tab];
+    return t.rows.map((r, i) => {
+      const row = { _rad: String(i + 2) } as Row;
+      t.header.forEach((h, j) => (row[h] = r[j] ?? ""));
+      return row;
+    });
+  }
+  async append(tab: string, v: Record<string, string>) {
+    const t = this.tabs[tab];
+    t.rows.push(t.header.map((h) => v[h] ?? ""));
+  }
+  async update() {}
+}
+
+const env = { SHEET_ID: "", GOOGLE_SA_EMAIL: "", GOOGLE_SA_KEY: "", LINK_SECRET: "hemlis" };
+const req = (path: string, body?: unknown) =>
+  new Request("https://x.dev" + path, body === undefined ? {} : { method: "POST", body: JSON.stringify(body) });
+
+test("frågebankerna har rätt storlek", () => {
+  assert.equal(BIGFIVE.length, 120);
+  for (const d of ["N", "E", "O", "A", "C"]) for (let f = 1; f <= 6; f++)
+    assert.equal(BIGFIVE.filter((q) => q[1] === d && q[2] === f).length, 4, `${d}${f}`);
+  assert.equal(RIASEC.length, 60);
+  assert.equal(new Set(RIASEC.map((r) => r[0])).size, 60);
+  assert.equal(KORT.length, 20);
+  assert.equal(MINI_IPIP.length, 20);
+});
+
+test("Big Five räknar omvända påståenden", () => {
+  // Svarar 5 på allt: plus-påståenden ger 5, minus ger 1.
+  const { resultat, rader } = bigFive(BIGFIVE.map(() => 5));
+  for (const d of ["N", "E", "O", "A", "C"] as const) {
+    const plus = BIGFIVE.filter((q) => q[1] === d && q[3] === 1).length;
+    assert.equal(resultat[d].summa, plus * 5 + (24 - plus) * 1);
+  }
+  assert.equal(rader.length, 5);
+  assert.match(rader[0], /^Öppenhet \d+\/120 \((låg|mellan|hög)\)\. (Högst: .+ \d+\/20\. Lägst: .+ \d+\/20\.|Fasetterna är jämna\.)$/);
+  assert.throws(() => bigFive([1, 2]), Ogiltigt);
+  assert.throws(() => bigFive(BIGFIVE.map(() => 6)), Ogiltigt);
+});
+
+test("RIASEC ger Holland-kod", () => {
+  const svar = RIASEC.map(([, b]) => ({ K: 5, S: 4, U: 3, F: 2, P: 1, O: 1 })[b]);
+  const r = riasec(svar);
+  assert.equal(r.kod, "K-S-U");
+  assert.equal(r.poang.K, 50);
+  assert.match(r.rader[0], /^Holland-kod K-S-U \(konstnärlig, social, undersökande\)/);
+});
+
+test("värdekort kräver fyra per kolumn och väger värdena", () => {
+  const svar: Record<string, number> = {};
+  KORT.forEach((k, i) => (svar[k.id] = (i % 5) + 1));
+  const r = varden(svar);
+  assert.equal(r.rader.length, 2);
+  for (const v of Object.values(r.poang)) assert.ok(v >= 6 && v <= 30);
+  assert.throws(() => varden({ ...svar, A: 5, B: 5 }), Ogiltigt);
+  assert.throws(() => varden({}), Ogiltigt);
+});
+
+test("andras bild", () => {
+  const r = andra({ svar: MINI_IPIP.map(() => 3), relation: "Buddy i klassen", oppna: { basta: "När hon pitchade", mer: "" } }, "Pia");
+  assert.equal(r.rader.length, 2);
+  assert.match(r.rader[0], /^Buddy i klassen ser mig så här: öppenhet 12\/20 \(mellan\)/);
+  assert.match(r.rader[1], /Pia var som bäst/);
+  assert.throws(() => andra({ svar: MINI_IPIP.map(() => 3) }, "Pia"), Ogiltigt);
+});
+
+test("testsidan: nycklar, sidor och skrivning", async () => {
+  const db = new FakeDb();
+  const tk = await testNyckel("hemlis", "pilot");
+  const ak = await andraNyckel("hemlis", "pilot");
+  assert.notEqual(tk, await studentNyckel("hemlis", "pilot"));
+  assert.notEqual(tk, ak);
+
+  assert.equal((await hantera(req(`/test/pilot/${ak}`), env, db, "")).status, 404);
+  assert.equal((await hantera(req(`/test/pilot/${tk}/okand`), env, db, "")).status, 404);
+  assert.equal((await hantera(req(`/test/okand/${await testNyckel("hemlis", "okand")}`), env, db, "")).status, 404);
+
+  const m = await hantera(req(`/test/pilot/${tk}`), env, db, "");
+  assert.equal(m.status, 200);
+  const mh = await m.text();
+  assert.match(mh, /Hej Pia/);
+  assert.ok(mh.includes(`/andra/pilot/${ak}`));
+  assert.match((await (await hantera(req(`/test/pilot/${tk}/bigfive`), env, db, "")).text()), /Oroar mig över saker/);
+
+  const bad = await hantera(req(`/test/pilot/${tk}/bigfive`, { svar: [1] }), env, db, "");
+  assert.equal(bad.status, 400);
+  const ok = await hantera(req(`/test/pilot/${tk}/bigfive`, { svar: BIGFIVE.map(() => 3) }), env, db, "");
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).rader.length, 5);
+  const nya = db.tabs.Svar.rows.slice(1);
+  assert.deepEqual(nya.map((r) => r[0]), ["pilot-0002", "pilot-0003", "pilot-0004", "pilot-0005", "pilot-0006"]);
+  assert.ok(nya.every((r) => r[2] === "who.me.personlighet" && r[6] === "test"));
+  assert.match(await (await hantera(req(`/test/pilot/${tk}`), env, db, "")).text(), /Big Five ✓/);
+
+  const a = await hantera(req(`/andra/pilot/${ak}`, { svar: MINI_IPIP.map(() => 4), relation: "Vän", oppna: { rakna: "Idéer" } }), env, db, "");
+  assert.equal(a.status, 200);
+  assert.equal(db.tabs.Svar.rows.at(-1)![2], "who.me.andras-bild");
+  assert.equal(db.tabs.Svar.rows.at(-1)![6], "andra");
+  assert.match(await (await hantera(req(`/andra/pilot/${ak}`), env, db, "")).text(), /Hur ser du Pia\?/);
+  assert.equal((await hantera(req(`/andra/pilot/${tk}`), env, db, "")).status, 404);
+});
