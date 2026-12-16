@@ -15,13 +15,28 @@ function b64url(data: ArrayBuffer | Uint8Array | string): string {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function pemToDer(pem: string): ArrayBuffer {
-  // Tål att nyckeln klistrats in med bokstavliga \n (som i tjänstekontots JSON).
+/** Tål hela JSON-filen, bara private_key, med eller utan citattecken och bokstavliga \n. */
+export function tolkaNyckel(raw: string): string {
+  const t = raw.trim();
+  if (t.startsWith("{")) {
+    try {
+      return (JSON.parse(t) as { private_key?: string }).private_key ?? t;
+    } catch {
+      /* faller igenom till textrensning */
+    }
+  }
+  return t;
+}
+
+export function pemToDer(raw: string): ArrayBuffer {
+  let pem = tolkaNyckel(raw).replace(/\\n/g, "\n");
+  const m = /-----BEGIN [^-]+-----([\s\S]*?)-----END/.exec(pem);
+  if (m) pem = m[1];
   const body = pem
-    .replace(/\\n/g, "\n")
-    .replace(/-----[^-]+-----/g, "")
-    .replace(/\s+/g, "");
-  const bin = atob(body);
+    .replace(/[^A-Za-z0-9+/=]/g, "")
+    .replace(/=+$/, "");
+  const padded = body + "=".repeat((4 - (body.length % 4)) % 4);
+  const bin = atob(padded);
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out.buffer;
@@ -41,13 +56,20 @@ export async function getAccessToken(creds: GoogleCreds): Promise<string> {
     exp: now + 3600,
   };
   const unsigned = `${b64url(JSON.stringify(header))}.${b64url(JSON.stringify(claims))}`;
-  const key = await crypto.subtle.importKey(
-    "pkcs8",
-    pemToDer(creds.privateKeyPem),
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
+  let key: CryptoKey;
+  try {
+    key = await crypto.subtle.importKey(
+      "pkcs8",
+      pemToDer(creds.privateKeyPem),
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["sign"],
+    );
+  } catch (e) {
+    throw new Error(
+      `GOOGLE_SA_KEY går inte att läsa (${(e as Error).message}). Klistra in hela JSON-filen som värde i stället.`,
+    );
+  }
   const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
   const jwt = `${unsigned}.${b64url(sig)}`;
 
