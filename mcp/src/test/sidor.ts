@@ -135,3 +135,31 @@ function rita(){
   }
 }
 rita();`;
+
+export interface LararRad {
+  id: string;
+  namn: string;
+  mcp: string;
+  test: string;
+  andra: string;
+}
+
+// Lärarlistan: en tabell med Öppna- och Kopiera-knapp per länk. ?format=tsv ger råtext.
+export function lararlista(rader: LararRad[]): string {
+  const kopiera = (u: string) => `<button data-u="${esc(u)}">Kopiera</button>`;
+  const cell = (u: string) => `<td><a href="${esc(u)}" target="_blank" rel="noopener">Öppna</a> ${kopiera(u)}</td>`;
+  const tr = rader
+    .map((r) => `<tr><td><b>${esc(r.namn)}</b><br><span class="liten">${esc(r.id)}</span></td><td>${kopiera(r.mcp)}</td>${cell(r.test)}${cell(r.andra)}</tr>`)
+    .join("");
+  const css = `main{max-width:900px}table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 2px #0001}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid #eee3c6;font-size:15px;vertical-align:middle}th{background:#f6efdc;font-size:14px}
+td button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid #d9d2c0;background:#fff;border-radius:999px;cursor:pointer;margin-left:6px}
+td button.ok{background:#cdebd3;border-color:#cdebd3}td a{color:#1e1e1e}`;
+  return sida(
+    "Lärarlista",
+    `<style>${css}</style><h1>Lärarlista</h1><p class="lead">${rader.length} studenter. Dela inte den här sidan, den ger åtkomst till allas länkar.</p>
+<table><thead><tr><th>Student</th><th>MCP (Claude/ChatGPT)</th><th>Testsida</th><th>Andras bild</th></tr></thead><tbody>${tr}</tbody></table>
+<p class="liten">Som tabbseparerad text: lägg till <code>?format=tsv</code> i adressen.</p>
+<script>document.addEventListener("click",async e=>{const b=e.target.closest("button[data-u]");if(!b)return;await navigator.clipboard.writeText(b.dataset.u);b.textContent="Kopierad";b.classList.add("ok");setTimeout(()=>{b.textContent="Kopiera";b.classList.remove("ok")},1500)});</script>`,
+  );
+}
