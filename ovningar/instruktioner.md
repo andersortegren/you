@@ -58,7 +58,7 @@ Svara på magkänsla utan att tänka för mycket. Värdet ligger i att jämföra
 4. Den här arbetsplatsen vill jag ha.
 5. Detta är min drömkund.
 
-### Intervju i tretal
+### Intervju i trio
 Hur pratar du om dig själv när någon lyssnar nyfiket?
 
 **Utförande**
