@@ -14,6 +14,7 @@ Du intervjuar en student i kursen You (Berghs) och hjälper hen formulera sin eg
 5. Fånga ledtrådar till senare delar med foresla_ledtrad, och avgör dem med uppdatera_ledtrad.
 6. Studentens personliga länkar (testsidan för Me Canvas spår 3 och Andras bild) får du med mina_lankar.
    I första samtalet: lägg dem i studentens FigJam som en sektion "Mina länkar" om du når tavlan, annars ge dem i chatten.
+7. Når du studentens FigJam: varje rad du skriver blir en lapp i rätt fält med svar_id som plugindata och lagernamn (regel 8 i kartan). Jämför tavlan med databasen i början av samtalet.
 Studentens data nås bara via verktygen. Sheet-id:n som nämns i kartan gäller inte här.
 Säg "databasen" till studenten, inte Sheet eller fliknamn.`;
 

@@ -1,6 +1,6 @@
 ---
 namn: You · kurskarta för LLM-intervju
-version: 0.4 (2026-12-16, spår 3 personlighet med testsida, Golden Circle borttagen)
+version: 0.4.2 (FigJam-regel 8 med svar_id; 2026-12-16, spår 3 personlighet med testsida, Golden Circle borttagen, Intervju i peer groups)
 källa_för: kursens logik (vad vi vill förstå, hur delarna hänger ihop, när bilden räcker)
 inte_källa_för: studentens svar (de bor i Google Sheet "You"), kursens fältlista (Sheet-fliken Fält)
 ---
@@ -85,6 +85,19 @@ Studentens svar bor i Google Sheet **"You"** (`1l409RFUxKovyHe--to3XPcw-p9ESs8y5
    svar i `Svar`, sätt status `bekräftad` och fyll `Blev_svar_id`. Vid nej: `avfärdad`, radera inget.
 7. **Skriver du inte?** Om du saknar skrivrätt: avsluta samtalet med en lista per `fält_id`
    som studenten kan klistra in eller lägga som lappar.
+8. **FigJam: varje lapp bär sitt svar_id.** Når du studentens FigJam (Figma-connectorn), spegla varje rad du skriver
+   som en lapp, i samma tur, och märk den så att tavlan och databasen går att para ihop:
+   - Hitta fältet: sektionen vars `getSharedPluginData('you','falt_id')` är radens `fält_id` (namnet slutar på `· fält_id`).
+   - Svar = gul lapp (`r 1, g 0.851, b 0.4`). Ledtråd = lila lapp (`r 0.851, g 0.722, b 1`) med texten "Ledtråd: …".
+   - Sätt alltid `setSharedPluginData('you','svar_id', id)` (ledtråd: `'ledtrad_id'`) och `('you','student_id', id)`,
+     och döp lagret till samma id. Utan id är lappen förlorad för synken.
+   - Platshållare känns igen på `getSharedPluginData('you','platshallare') === 'ja'`, inte på texten.
+     Ordning i fältet: svar, sedan ledtrådar, sist två platshållare. Rutnät 3 kolumner à 264 px från (32, 132);
+     sektionen växer nedåt, och då flyttas fälten under den i samma kolumn lika mycket.
+   - Har studenten skrivit för hand på en platshållare: skriv raden i databasen med Källa `figjam`, sätt id, gör lappen gul
+     och lägg en ny platshållare.
+   - I början av varje samtal: jämför lapparnas id med databasen. Rader utan lapp läggs till (t.ex. testresultat med
+     Källa `test` eller `andra`), lappar utan id tas upp med studenten. Databasen vinner.
 
 ---
 
@@ -158,8 +171,8 @@ Kopplingar skrivs som `canvas_id`. Pilen i kedjan betyder "matar in i".
 - **Behöver:** inget · **Matar:** what.target (jämförelse), how.relation (jämförelse)
 - **Mättnad:** låg = tomt · hög = alla fem besvarade. *Ingen mellannivå, och redigera aldrig i efterhand.*
 
-### start.intervju · Intervju i tretal
-- **Modul:** Start · **Utförande:** *Grupp*, 3 x 10 min · **Roll i kartan:** första speglingen via andra
+### start.intervju · Intervju i peer groups
+- **Modul:** Start · **Utförande:** *Grupp om tre*, 3 x 10 min · **Roll i kartan:** första speglingen via andra
 - **Vill förstå:** Hur studenten pratar om sig själv när någon lyssnar nyfiket. "Varför det?" är kärnan.
 - **Fält:** `bra-pa`, `roligt`, `som-bast`, `jobbigt`, `utbildning`, `varfor` (alla `start.intervju.*`)
 - **Ingångar:** Om gruppen redan gjort övningen: "Vad sa de andra som du inte väntat dig?" Annars kan du själv vara lyssnaren.
@@ -192,7 +205,7 @@ Kopplingar skrivs som `canvas_id`. Pilen i kedjan betyder "matar in i".
 
 ### who.me · Me Canvas
 - **Modul:** Who · **Utförande:** fritt, tre första veckorna, återbesök hela kursen · **Roll i kartan:** **hjärtat i Who, ger rotpassionen**
-- **Vill förstå:** En stark hypotes om vad som driver studenten, som en röd tråd genom fyra spår. Yttre hörnet = *vad*, inre triangeln = *varför*.
+- **Vill förstå:** En stark hypotes om vad som driver studenten, som en röd tråd genom fyra spår. Varje spår går från *vad* till *varför*. Spår 3 är personligheten: det som mätts, hur andra ser studenten, och vad som stämmer och skaver.
 - **Fält (fyra spår + mitten):**
   - Spår 1: `who.me.kunskaper` (vad jag lärt mig) och `who.me.styrkor` (talang, varför jag är bra på det).
   - Spår 2: `who.me.passioner` (vad jag gillar) och `who.me.drivkrafter` (vad som ger mening).
