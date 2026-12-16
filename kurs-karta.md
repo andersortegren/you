@@ -321,4 +321,3 @@ Intervjua inte aktivt där. Hjälp till om studenten ber om det.
 
 - Mättnadsflik i Sheet (förslag i avsnitt 5) eller räkna fram varje gång.
 - Skrivrätt för andra LLM:er än Claude. På sikt en egen MCP-server som läser kartan och skriver i Sheet.
-- Sheet och FigJam ska följa beslutet 2026-12-16: byt `projekt.brief.drivkrafter` till `projekt.brief.vem` i Fält-fliken och i Kravspec-rutan, och lägg till `what.target.riktning` (3c) i Fält-fliken och som ruta i Target.
