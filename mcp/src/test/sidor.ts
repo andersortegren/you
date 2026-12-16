@@ -19,7 +19,10 @@ p.lead{color:#555;margin:0 0 24px}.kort{background:#fff;border-radius:12px;paddi
 .knapp:disabled{opacity:.3;cursor:default}.knapp.ljus{background:#fff;color:#1e1e1e;border:1px solid #1e1e1e}
 .mätare{height:6px;background:#eee3c6;border-radius:3px;overflow:hidden;margin:0 0 20px}.mätare div{height:100%;background:#f2c14e}
 .räkna{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}.räkna span{padding:4px 10px;border-radius:999px;background:#fff;font-size:14px}
-.räkna span.ok{background:#cdebd3}.fel{color:#b3261e;font-weight:600}textarea,select{width:100%;font:inherit;padding:10px;border:1px solid #d9d2c0;border-radius:8px}
+.räkna span.ok{background:#cdebd3}.räkna span.over{background:#f7d4d1;color:#b3261e;font-weight:600}
+.räkna.fast{position:sticky;top:0;z-index:2;background:#fbf7ec;padding:12px 0;margin:0 0 12px;border-bottom:1px solid #eee3c6}
+.räkna b{width:100%;font-size:14px}.fras{font-size:22px;font-weight:600;margin:16px 0 8px}
+.skala button.full{color:#bbb;border-style:dashed}.fel{color:#b3261e;font-weight:600}textarea,select{width:100%;font:inherit;padding:10px;border:1px solid #d9d2c0;border-radius:8px}
 textarea{min-height:90px}ul.res{padding-left:20px}li{margin:6px 0}.liten{font-size:14px;color:#666}
 blockquote{margin:0;padding:12px 16px;background:#fff;border-left:4px solid #f2c14e;border-radius:4px}`;
 
@@ -57,15 +60,17 @@ export function test(id: "bigfive" | "riasec" | "varden", tillbaka: string): str
   const lead = {
     bigfive: "Beskriv dig själv som du är i dag, inte som du vill vara. Svara snabbt, första känslan är oftast rätt.",
     riasec: "Hur gärna skulle du göra det här? Tänk inte på utbildning eller lön. Nästan alla på Berghs får K högst, det intressanta är bokstav två och tre.",
-    varden: "I mitt drömjobb är det viktigt att … Lägg exakt fyra kort i varje kolumn, från 5 (viktigast) till 1 (minst viktigt).",
+    varden:
+      "Här är 20 påståenden om jobb. Ge vart och ett en siffra från 5 (viktigast för dig) till 1 (minst viktigt). Varje siffra ska användas exakt fyra gånger, så du måste välja bort. Räknaren nedanför följer med när du scrollar och visar hur många du har kvar av varje siffra.",
   }[id];
+  const fras = id === "varden" ? `<p class="fras">I mitt drömjobb är det viktigt att …</p>` : "";
   const lage: Lage =
     id === "bigfive"
       ? { typ: "likert", fragor: BIGFIVE.map((f) => f[0]), skala: SKALA_STAMMER, perSida: 10 }
       : id === "riasec"
         ? { typ: "likert", fragor: RIASEC.map((f) => f[0]), skala: SKALA_GARNA, perSida: 12 }
         : { typ: "kort", kort: KORT.map((k) => ({ id: k.id, text: k.text })) };
-  return sida(titel, `<h1>${titel}</h1><p class="lead">${esc(lead)}</p><div id="app"></div>
+  return sida(titel, `<h1>${titel}</h1>${fras}<p class="lead">${esc(lead)}</p><div id="app"></div>
 <p class="liten"><a href="${esc(tillbaka)}">Tillbaka</a></p><script>const LAGE=${data(lage)};${JS}</script>`);
 }
 
@@ -117,12 +122,16 @@ function rita(){
       s>0?h('button',{class:'knapp ljus',onclick:()=>{st.sida=s-1;spara();rita();scrollTo(0,0)}},'Bakåt'):'',fram));
   } else if(L.typ==='kort'){
     const antal=[1,2,3,4,5].map(k=>Object.values(st.kort).filter(v=>v===k).length);
-    app.append(h('div',{class:'räkna'},[5,4,3,2,1].map(k=>h('span',{class:antal[k-1]===4?'ok':''},'Kolumn '+k+': '+antal[k-1]+'/4'))));
+    const namn=k=>k===5?'5 viktigast':k===1?'1 minst':String(k);
+    const status=k=>{const n=antal[k-1];return n===4?'klar ✓':n<4?(4-n)+' kvar':(n-4)+' för många'};
+    const lagda=Object.keys(st.kort).length;
+    app.append(h('div',{class:'räkna fast'},h('b',{},lagda+' av '+L.kort.length+' påståenden har en siffra'),
+      [5,4,3,2,1].map(k=>h('span',{class:antal[k-1]===4?'ok':antal[k-1]>4?'over':''},namn(k)+': '+status(k)))));
     for(const k of L.kort)app.append(h('div',{class:'kort'},h('div',{class:'q'},'… '+k.text),
-      h('div',{class:'skala'},[5,4,3,2,1].map(c=>h('button',{class:st.kort[k.id]===c?'vald':'',onclick:()=>{st.kort[k.id]=c;spara();rita()}},String(c)+(c===5?' viktigast':c===1?' minst':''))))));
+      h('div',{class:'skala'},[5,4,3,2,1].map(c=>h('button',{class:st.kort[k.id]===c?'vald':antal[c-1]>=4?'full':'',onclick:()=>{st.kort[k.id]=c;spara();rita()}},namn(c))))));
     const ok=antal.every(a=>a===4);
     const b=h('button',{class:'knapp',id:'skicka',onclick:()=>skicka({svar:st.kort})},'Spara resultatet');b.disabled=!ok;
-    app.append(h('div',{class:'rad'},h('span',{class:'liten'},ok?'Klart att spara':'Exakt fyra kort i varje kolumn'),b));
+    app.append(h('div',{class:'rad'},h('span',{class:'liten'},ok?'Klart att spara':'Varje siffra ska användas exakt fyra gånger'),b));
   } else {
     const sel=h('select',{onchange:e=>{st.relation=e.target.value;spara();rita()}},h('option',{value:''},'Välj …'),L.relationer.map(r=>{const o=h('option',{value:r},r);if(st.relation===r)o.selected=true;return o}));
     app.append(h('div',{class:'kort'},h('div',{class:'q'},L.vem),sel));
