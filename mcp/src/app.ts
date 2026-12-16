@@ -5,6 +5,7 @@ import { likaSakert, studentNyckel } from "./auth.ts";
 import { byggServer } from "./server.ts";
 import type { Db } from "./sheets.ts";
 import { hanteraTest, lankar } from "./test/routes.ts";
+import { lararlista } from "./test/sidor.ts";
 
 export interface Env {
   SHEET_ID: string;
@@ -25,11 +26,18 @@ export async function hantera(req: Request, env: Env, db: Db, kartaText: string)
     const studenter = (await db.read("Studenter")).filter((r) => r["student_id"]);
     const rader = await Promise.all(
       studenter.map(async (s) => {
-        const l = await lankar(env.LINK_SECRET, url.origin, s["student_id"]);
-        return `${s["student_id"]}\t${s["Namn"]}\t${url.origin}/mcp/${s["student_id"]}/${await studentNyckel(env.LINK_SECRET, s["student_id"])}\t${l.test}\t${l.andra}`;
+        const id = s["student_id"];
+        const l = await lankar(env.LINK_SECRET, url.origin, id);
+        return { id, namn: s["Namn"] || id, mcp: `${url.origin}/mcp/${id}/${await studentNyckel(env.LINK_SECRET, id)}`, ...l };
       }),
     );
-    return text("student_id\tNamn\tMCP\tTest\tAndras bild\n" + rader.join("\n") + "\n");
+    if (url.searchParams.get("format") === "tsv") {
+      return text(
+        "student_id\tNamn\tMCP\tTest\tAndras bild\n" +
+          rader.map((r) => [r.id, r.namn, r.mcp, r.test, r.andra].join("\t")).join("\n") + "\n",
+      );
+    }
+    return new Response(lararlista(rader), { headers: { "content-type": "text/html; charset=utf-8" } });
   }
 
   if (delar[0] === "mcp" && delar.length === 3) {
