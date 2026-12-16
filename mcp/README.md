@@ -34,7 +34,7 @@ GitHub-hemligheter (Settings → Secrets and variables → Actions):
 | `CLOUDFLARE_API_TOKEN` | Cloudflare API-token, mallen "Edit Cloudflare Workers" |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare konto-id |
 | `GOOGLE_SA_EMAIL` | Tjänstekontots e-post (`client_email` i JSON-nyckeln) |
-| `GOOGLE_SA_KEY` | Tjänstekontots `private_key` (hela, med BEGIN/END) |
+| `GOOGLE_SA_KEY` | Hela JSON-nyckelfilen (enklast), eller bara dess `private_key` |
 | `LINK_SECRET` | Lång slumpsträng |
 
 Tjänstekontot måste ha Sheets API påslaget i sitt Google Cloud-projekt, och databasen måste vara delad

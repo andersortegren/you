@@ -96,3 +96,18 @@ test("nyckel är stabil och per student", async () => {
   assert.notEqual(a, await studentNyckel("s", "alice"));
   assert.equal(a.length, 24);
 });
+
+test("nyckeln tål olika inklistringar", async () => {
+  const { pemToDer } = await import("../src/google.ts");
+  const { generateKeyPairSync } = await import("node:crypto");
+  const pem = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" }) as string;
+  const json = JSON.stringify({ client_email: "x@y", private_key: pem });
+  const inJson = json.slice(json.indexOf('"-----'), json.lastIndexOf('"') + 1); // med citattecken, bokstavliga \n
+  const varianter = [pem, json, inJson, inJson.slice(1, -1), `"private_key": ${inJson},`, pem.replace(/\n/g, "\\n")];
+  const facit = Buffer.from(pemToDer(pem)).toString("hex");
+  for (const v of varianter) {
+    const der = pemToDer(v);
+    assert.equal(Buffer.from(der).toString("hex"), facit, v.slice(0, 40));
+    await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  }
+});
