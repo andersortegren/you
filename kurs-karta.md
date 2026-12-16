@@ -192,7 +192,7 @@ Kopplingar skrivs som `canvas_id`. Pilen i kedjan betyder "matar in i".
 
 ### who.me · Me Canvas
 - **Modul:** Who · **Utförande:** fritt, tre första veckorna, återbesök hela kursen · **Roll i kartan:** **hjärtat i Who, ger rotpassionen**
-- **Vill förstå:** En stark hypotes om vad som driver studenten, som en röd tråd genom fyra spår. Yttre hörnet = *vad*, inre triangeln = *varför*.
+- **Vill förstå:** En stark hypotes om vad som driver studenten, som en röd tråd genom fyra spår. Varje spår går från *vad* till *varför*. Spår 3 är personligheten: det som mätts, hur andra ser studenten, och vad som stämmer och skaver.
 - **Fält (fyra spår + mitten):**
   - Spår 1: `who.me.kunskaper` (vad jag lärt mig) och `who.me.styrkor` (talang, varför jag är bra på det).
   - Spår 2: `who.me.passioner` (vad jag gillar) och `who.me.drivkrafter` (vad som ger mening).
