@@ -1,0 +1,140 @@
+# Discovery Engine v0: personlig källa för en student (SKISS, 2026-11-19)
+#
+# Samma påhittade teststudent som exempel-alex.yaml, men strukturerad efter
+# YOUNIVERSITY-deckets fyra kunskapsnivåer i stället för per canvas-fält.
+# Originalfilen exempel-alex.yaml är orörd.
+#
+# Regel: varje kunskapspunkt bär källa, tid och säkerhet.
+#   deklarerat = vad studenten själv säger          (säkerhet: självskattad)
+#   testat     = validerade instrument              (säkerhet: instrumentets)
+#   observerat = beteende över tid, sett av andra   (säkerhet: antal belägg)
+#   tolkat     = AI:ns hypoteser med belägg         (säkerhet: 0–1, måste bekräftas)
+#
+# Fält-id:n (who.me.kunskaper osv.) är samma som i kurs.yaml, så FigJam-synken
+# fungerar som förut. Nytt är bara nivån och metadata runt varje punkt.
+# Alla värden nedan är påhittade exempel.
+
+schema: youniversity/personlig-kalla/v0
+person:
+  id: alex-exempel
+  namn: Alex Exempel
+  inriktning: Art director
+kontext:
+  program: Berghs You VT27
+  träffar: 10
+  grupp: arbetsgrupp-3
+  buddy: sam-exempel
+uppdaterad: 2026-11-19
+
+# ---------------------------------------------------------------------------
+kunskap:
+
+  deklarerat:
+    - id: d1
+      påstående: Bra på typografi och layout
+      fält: who.me.kunskaper
+      källa: {kanal: claude, canvas: Me Canvas}
+      tid: 2027-01-18
+      säkerhet: självskattad
+    - id: d2
+      påstående: Drivs av skivomslag och musik
+      fält: who.me.passioner
+      källa: {kanal: figjam, canvas: Me Canvas}
+      tid: 2027-01-18
+      säkerhet: självskattad
+    - id: d3
+      påstående: "Why: göra det komplexa begripligt"
+      fält: who.me.golden-circle
+      källa: {kanal: claude, canvas: Me Canvas}
+      tid: 2027-01-20
+      säkerhet: självskattad
+    - id: d4
+      påstående: Vill jobba på en designstudio
+      fält: what.target.topp3
+      källa: {kanal: claude, canvas: Target Canvas}
+      tid: 2027-01-27
+      säkerhet: självskattad
+      ersätter: d0   # "Mellanstor byrå" från Suckerpunch, träff 1. Historiken sparas.
+
+  testat:
+    - id: t1
+      instrument: Big Five
+      resultat: {öppenhet: 98, samvetsgrannhet: 71, extraversion: 60, vänlighet: 82, neuroticism: 44}
+      skala: 0–120
+      fält: who.me.bigfive
+      källa: {kanal: claude, typ: självtest}
+      tid: 2027-01-19
+      säkerhet: validerat instrument, självrapporterat
+    - id: t2
+      instrument: RIASEC
+      resultat: {skapande: 88, social: 64, praktisk: 41, analytisk: 55, driftig: 38, noggrann: 30}
+      skala: 0–100
+      fält: who.me.riasec
+      källa: {kanal: claude, typ: självtest}
+      tid: 2027-01-19
+      säkerhet: validerat instrument, självrapporterat
+
+  # Här syns kursens sociala metod. Ingen plattforms minne kan fånga detta.
+  observerat:
+    - id: o1
+      beteende: Tar rollen att förklara och strukturera när gruppen kör fast
+      belägg:
+        - {källa: intervju-i-tretal, av: antecknare i tretalet, tid: 2027-01-13}
+        - {källa: buddy-check, av: sam-exempel, tid: 2027-01-27}
+        - {källa: lärare, av: Anders, tid: 2027-02-03}
+      säkerhet: hög (3 belägg, 3 olika observatörer)
+    - id: o2
+      beteende: Projekt med musikkoppling får högst egen skattning i Passion Canvas
+      belägg:
+        - {källa: passion-canvas, av: studenten, tid: 2027-01-20, not: 3 av 4 toppskattade}
+      säkerhet: medel (1 övning, mönster i data)
+    - id: o3
+      beteende: Återvänder till Me Canvas och skriver om rotpassionen
+      belägg:
+        - {källa: versionshistorik, av: systemet, tid: 2027-01-18..2027-02-03, not: 3 versioner}
+      säkerhet: hög (loggat)
+
+  # AI:ns tolkningar. Visas för studenten som förslag, aldrig som fakta.
+  tolkat:
+    - id: i1
+      hypotes: Rotpassion är "översätta det komplexa till form", med musik som favoritområde
+      stöd: [d3, d2, o1, o2, t2]
+      mot: []
+      säkerhet: 0.7
+      genererad_av: claude
+      tid: 2027-02-03
+      status: föreslagen   # föreslagen | bekräftad | avfärdad (av studenten)
+    - id: i2
+      hypotes: Designstudio med kulturkunder passar bättre än mellanstor byrå
+      stöd: [d4, t1, o1]
+      mot: [d0]
+      säkerhet: 0.55
+      genererad_av: claude
+      tid: 2027-02-03
+      status: bekräftad
+      bekräftad_av: {student: alex-exempel, tid: 2027-02-04, kommentar: "Ja, men gärna med en senior som coachar"}
+
+# ---------------------------------------------------------------------------
+# Exporter: vyer av källan, inte slutpunkter. Kan genereras om när källan ändras.
+exporter:
+
+  brief_till_ville:
+    format: kreativ brief (formulär), förslag på fält
+    genererad: 2027-02-05
+    fält:
+      vem_jag_är: {från: [i1, d3], text: "Jag gör det komplexa begripligt genom form."}
+      mitt_mål: {från: [d4, i2], text: "Designstudio med kultur- och kunskapskunder."}
+      det_jag_redan_kan: {från: [d1, o1]}
+      det_som_saknas: {från: [what.portfolio.saknas], text: "Projekt som visar konceptarbete över tid."}
+      vad_projektet_ska_bevisa: {från: [i1, i2]}
+    regel: Bara deklarerat, testat, observerat och bekräftat tolkat får gå in. Föreslagna hypoteser stannar i källan.
+
+  mcp_till_egen_ai:
+    format: MCP-server (läsbehörighet, studenten styr vad som delas)
+    resurser:
+      - profil/sammanfattning
+      - kunskap/{nivå}
+      - hypoteser?status=bekräftad
+    verktyg:
+      - foreslå_kunskapspunkt   # studentens AI kan föreslå, Youniversity validerar
+    regel: Studentens AI läser och föreslår, men skriver aldrig direkt i källan.

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You canvasar</title>
+<meta name="claude:search" content="En arbetsyta för kursen You där varje canvas (We, Passion, Me, Target, Portfolio, Relation, Project) har en egen vy. Man väljer student, lägger till, ändrar, flyttar och tar bort lappar i canvasens fält, och fyller i tabeller och poäng. Ser ut som en FigJam-tavla med färgade moduler och vita canvaskort. Allt läses från och sparas i ett Google-kalkylark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday course tool, calm and workshop-like
+   IDEA the printed course canvas from the FigJam board: a module-coloured band, a white sheet, fields to stick notes in
+   PICTURE the canvas itself, drawn in its real form (cross square, diamond, table, grid) with the student's notes inside
+   COLOUR board grey ground, module colour pairs from the sheet (Who yellow, What pink, How teal, Projekt blue), ink near-black
+   TYPE Inter Tight for titles, Inter for text
+   LAYOUT top bar with student and canvas buttons, then the canvas band full width; below 720px every form stacks to one column */
+:root{color-scheme:light dark;--bg:light-dark(#eaeaea,#17181a);--card:light-dark(#fff,#222326);--ink:light-dark(#101314,#eceae6);--mute:light-dark(#5f6266,#a3a5a8);--line:light-dark(#dcdcdc,#36383c);--st:light-dark(#fff,#2c2d31);--c:#F2C14E;--l:#FFE08A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px max(2vw,16px) 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:32px}
+.top .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.top select{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:42px;max-width:240px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;min-height:42px;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.btn.del{color:#c2332b}
+.status{font-size:13px;color:var(--mute)}
+.status.err{color:#c2332b}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px max(2vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+.grp{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.grp b{font-size:13px;font-weight:600;margin-right:4px;display:flex;align-items:center;gap:6px}
+.grp b i{width:12px;height:12px;border-radius:3px;background:var(--gc)}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;min-height:42px;cursor:pointer;text-align:left;line-height:1.15}
+.tab small{display:block;font-size:11px;color:var(--mute)}
+.tab[aria-pressed=true]{background:var(--gl);border-color:var(--gc);font-weight:600}
+.prin{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;align-items:center;padding:8px max(2vw,16px);font-size:13px;color:var(--mute)}
+.prin span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.prin strong{color:var(--ink);font-weight:600}
+.band{background:var(--l);padding:clamp(16px,3vw,40px) max(2vw,16px);min-height:60vh}
+.sheet{background:var(--card);border-radius:4px;padding:clamp(16px,2.4vw,32px);max-width:1240px;margin:0 auto}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;margin-bottom:20px}
+.head h2{font-size:clamp(32px,4vw,48px)}
+.head p{margin:0;max-width:70ch}
+.head .meta{font-size:13px;color:var(--mute);text-align:right}
+.chip{display:inline-block;font-size:12px;border-radius:99px;padding:2px 9px;background:var(--bg);margin-left:6px}
+.note{background:var(--bg);border-radius:8px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+/* fields */
+.z{position:relative;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:150px;border-radius:2px}
+.z.c{background:var(--c)}
+.z.w{background:var(--card);outline:1px solid var(--line)}
+.z.over{outline:3px dashed var(--ink);outline-offset:-3px}
+.zh{display:flex;gap:8px;align-items:baseline}
+.zh .nr{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:22px;opacity:.55}
+.zh h3{font-size:17px}
+.zq{font-size:12.5px;margin:0 0 4px;opacity:.8}
+.z.c .zh,.z.c .zq{color:#101314}
+.sts{display:flex;flex-wrap:wrap;gap:6px}
+.st{background:var(--st);color:var(--ink);border-radius:2px;padding:8px 10px;font-size:14px;line-height:1.3;box-shadow:0 1px 2px rgb(0 0 0/.18);cursor:pointer;width:clamp(110px,46%,190px);min-height:56px;white-space:pre-wrap;overflow-wrap:anywhere;border:0;text-align:left}
+.z.w .st{background:var(--l);color:#101314}
+.st:focus-visible,.tab:focus-visible,.btn:focus-visible,.add:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.st.saving{opacity:.55}
+.st small{display:block;font-size:11px;opacity:.6;margin-top:4px}
+.add{border:1px dashed rgb(16 19 20/.45);background:rgb(255 255 255/.35);border-radius:2px;padding:6px 10px;min-height:44px;cursor:pointer;color:#101314;font-size:13px;align-self:flex-start}
+.z.w .add{color:var(--ink);border-color:var(--mute);background:none}
+.draft{width:100%;font-size:16px;min-height:72px;border:1px solid var(--ink);border-radius:2px;padding:8px;background:var(--st);color:var(--ink)}
+/* cross square */
+.kryss{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:". u ." "v m h" ". n .";gap:18px;padding:18px;background:var(--c)}
+.kryss>svg,.diam>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.kryss .z.c{background:transparent;z-index:1}
+.kryss .z[data-p=m]{background:var(--card);border-radius:28px;outline:0;z-index:1}
+.kryss .z[data-p=m] .st{background:var(--l);color:#101314}
+.kryss .z[data-p=m] .add{color:var(--ink);border-color:var(--mute);background:none}
+/* diamond */
+.diam{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:"c1 . . . c2" ". i1 . i2 ." ". . m . ." ". i3 . i4 ." "c3 . . . c4";gap:14px;padding:14px}
+.diam .z{background:transparent;z-index:1;outline:0;min-height:120px}
+.diam .z[data-p^=c] .st{background:var(--l);color:#101314}
+.diam .z[data-p^=c] .add{color:var(--ink);border-color:var(--mute);background:none}
+.diam .z[data-p=m]{background:var(--card);border-radius:28px}
+.diam .z[data-p=m] .st{background:var(--l);color:#101314}
+.diam .z[data-p=m] .add{color:var(--ink);border-color:var(--mute);background:none}
+.diam .st{width:100%}
+/* passion table */
+.scroll{overflow-x:auto}
+.ptab{display:grid;gap:0;min-width:980px}
+.ptab .cell{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:64px;padding:6px;font-size:13px}
+.ptab .hd{font-size:12px;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 6px}
+.ptab .pj{background:var(--c);color:#101314;font-weight:500;display:flex;justify-content:space-between;gap:4px;border-bottom:1px solid rgb(255 255 255/.6)}
+.ptab .pj button{border:0;background:none;cursor:pointer;color:#101314;font-size:14px;text-align:left;padding:0;min-height:44px}
+.ptab textarea{width:100%;height:100%;min-height:52px;border:0;resize:vertical;background:none;font-size:14px;padding:2px}
+.ptab textarea:focus{outline:2px solid var(--c);background:var(--bg)}
+.ptab .ins{grid-row:1 / -1;background:var(--c);min-height:100%}
+/* portfolio */
+.pf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mx{margin-top:14px;border:1px solid var(--line)}
+.mx table{border-collapse:collapse;width:100%;min-width:560px}
+.mx th,.mx td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;font-size:14px}
+.mx th.k{background:var(--c);color:#101314;width:220px}
+.mx thead th{background:var(--l);color:#101314}
+.mx th button{border:0;background:none;cursor:pointer;font-weight:600;color:#101314;text-align:left;padding:0;min-height:36px}
+.mx input{width:64px;font-size:16px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);text-align:right}
+.mx tfoot td{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.mx .bar{height:6px;background:var(--c);border-radius:3px;margin-top:4px}
+/* relation */
+.rel{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.rel [data-p^=r1]{grid-column:span 3}.rel [data-p=bred]{grid-column:span 12}.rel [data-p^=r3]{grid-column:span 4}
+/* list */
+.lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.empty{max-width:560px;margin:40px auto;text-align:center}
+.empty h2{font-size:32px;margin-bottom:10px}
+/* panel */
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-12px 0 30px rgb(0 0 0/.15);transform:translateX(105%);transition:transform .2s;z-index:10;display:flex;flex-direction:column}
+.panel.open{transform:none}
+.panel header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.panel header h3{font-size:20px}
+.panel .bd{padding:16px;display:grid;gap:14px;overflow:auto}
+.panel label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.panel textarea,.panel select,.panel input{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:44px}
+.panel textarea{min-height:140px}
+.panel footer{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.panel footer .sp{flex:1}
+.small{font-size:12px;color:var(--mute)}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.35);display:grid;place-items:center;z-index:20;padding:16px}
+.dlg>div{background:var(--card);border-radius:12px;padding:20px;max-width:420px;width:100%}
+.dlg p{color:var(--mute)}
+.dlg .row{display:flex;gap:8px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#101314;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:30;max-width:90vw}
+@media(max-width:720px){
+.kryss,.diam,.rel,.pf{display:flex;flex-direction:column;padding:0;background:none}
+.kryss>svg,.diam>svg{display:none}
+.kryss .z,.diam .z{background:var(--c)!important;border-radius:2px!important}
+.diam .z[data-p^=c]{background:var(--l)!important}
+.diam .z .st,.kryss .z .st{background:var(--st)!important;color:var(--ink)!important}
+.top h1{font-size:28px}
+.head{grid-template-columns:1fr}.head .meta{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>You</h1>
+  <div class="who">
+    <label class="small" for="stud">Student</label>
+    <select id="stud"></select>
+    <button class="btn" id="newStud" type="button">Ny student</button>
+    <button class="btn" id="reload" type="button" title="Läs om arket">Uppdatera</button>
+    <span class="status" id="status">Läser arket…</span>
+  </div>
+</header>
+<nav id="nav" aria-label="Canvasar"></nav>
+<div class="prin" id="prin"></div>
+<main id="main"><div class="empty"><h2>Läser kursen…</h2><p>Hämtar canvasar och svar från Google-kalkylarket.</p></div></main>
+
+<aside class="panel" id="panel" aria-label="Redigera lapp">
+  <header><h3 id="pTitle">Lapp</h3><button class="btn" id="pClose" type="button">Stäng</button></header>
+  <div class="bd">
+    <label for="pText">Text<textarea id="pText"></textarea></label>
+    <label for="pField">Fält<select id="pField"></select></label>
+    <p class="small" id="pMeta"></p>
+  </div>
+  <footer><button class="btn del" id="pDel" type="button">Ta bort</button><span class="sp"></span><button class="btn" id="pCancel" type="button">Avbryt</button><button class="btn pri" id="pSave" type="button">Spara</button></footer>
+</aside>
+<div class="dlg" id="dlg" hidden><div><h3 id="dTitle"></h3><div id="dBody"></div><div class="row"><button class="btn" id="dNo" type="button">Avbryt</button><button class="btn pri" id="dYes" type="button">OK</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script id="seed" type="application/json">/*SEED*/</script>
+<script>
+{
+const SHEET='1l409RFUxKovyHe--to3XPcw-p9ESs8y5V_vfKNEpqGQ', SRV='Google Sheets';
+const SVAR_ID=6, STUD_ID=5;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mcp=null, live=false, D=null, view='', student='', busy=0, lastLoad=0, editing=null, dragId=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function unwrap(r){let p=r&&('payload' in r)?r.payload:r;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}
+  if(p&&p.structuredContent)p=p.structuredContent;
+  if(p&&Array.isArray(p.content)&&typeof p.content[0]?.text==='string'){try{p=JSON.parse(p.content[0].text)}catch(e){}}
+  if(p&&p.content&&!Array.isArray(p.content)&&typeof p.content==='object')p=p.content;
+  return p||{}}
+async function get(range){return (unwrap(await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range})).values)||[]}
+async function batch(requests){return mcp.callTool(SRV,'update_spreadsheet',{spreadsheetId:SHEET,requests})}
+function errMsg(e){const c=e&&e.code;
+  if(c==='server_not_connected')return 'Google Sheets är inte kopplat till ditt Claude-konto. Koppla det under Inställningar, Kopplingar, och ladda om.';
+  if(c==='permission_denied'||c==='consent_denied')return 'Sidan fick inte använda Google Sheets.';
+  return 'Arket svarade inte: '+(e&&e.message||c||'okänt fel')}
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,4200)}
+function status(t,err){const el=$('#status');el.textContent=t;el.className='status'+(err?' err':'')}
+const pad=n=>String(n).padStart(2,'0');
+function stamp(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
+const sv=v=>typeof v==='number'?{userEnteredValue:{numberValue:v}}:{userEnteredValue:{stringValue:String(v??'')}};
+
+function parse(raw){
+  const [kurs,mods,cans,falt,studs,svar]=raw;
+  const M={};mods.forEach(r=>{if(r[0])M[r[0]]={id:r[0],namn:r[1]||r[0],c:r[2]||'#E6E6E6',l:r[3]||'#F5F5F5',syfte:r[4]||''}});
+  const C=cans.filter(r=>r[0]).map(r=>({id:r[0],mod:r[1]||'',namn:r[2]||r[0],form:(r[3]||'lista').trim(),vis:(r[4]||'').trim().toLowerCase()==='ja',instr:r[5]||'',utf:r[6]||'',status:r[7]||''}));
+  const F=falt.filter(r=>r[0]).map(r=>({id:r[0],can:r[1]||'',nr:r[2]||'',namn:r[3]||r[0],fraga:r[4]||'',plats:(r[5]||'').trim(),kol:(r[6]||'').split(';').map(s=>s.trim()).filter(Boolean)}));
+  const S=studs.filter(r=>r[0]).map(r=>({id:r[0],namn:r[1]||r[0],inr:r[2]||'',grupp:r[3]||'',antal:r[5]||''}));
+  const A=svar.filter(r=>r[0]).map(r=>({id:r[0],stud:r[1]||'',f:r[2]||'',text:r[3]??'',rad:r[4]||'',kol:r[5]||'',src:r[6]||'',skapad:r[7]||'',andrad:r[8]||''}));
+  const K={};kurs.forEach(r=>{if(r[0])K[r[0]]=r[1]||''});
+  return {K,M,C,F,S,A};
+}
+async function load(quiet){
+  if(!mcp)return;
+  if(!quiet)status('Läser arket…');
+  try{
+    const raw=await Promise.all(["Kurs!A2:B","Moduler!A2:E","Canvasar!A2:H","'Fält'!A2:G","Studenter!A2:G","Svar!A2:I"].map(get));
+    D=parse(raw);live=true;lastLoad=Date.now();
+    const t=new Date();status('Läst från arket '+pad(t.getHours())+':'+pad(t.getMinutes()));
+    render();
+  }catch(e){status(errMsg(e),true);if(!D){D=parse(SEED);render()}}
+}
+const SEED=(()=>{try{return JSON.parse($('#seed').textContent)}catch(e){return [[],[],[],[],[],[]]}})();
+
+/* ---------- render ---------- */
+const visible=()=>D.C.filter(c=>c.vis);
+const hashOf=id=>id.replace(/\./g,'-');
+function render(){
+  if(!D)return;
+  const sel=$('#stud');
+  if(!student||(student!=='__mall'&&!D.S.some(s=>s.id===student)))student=store.get('you-stud')||(D.S[0]&&D.S[0].id)||'__mall';
+  if(student!=='__mall'&&!D.S.some(s=>s.id===student))student=D.S[0]?D.S[0].id:'__mall';
+  sel.innerHTML=D.S.map(s=>`<option value="${esc(s.id)}">${esc(s.namn)}${s.inr?' · '+esc(s.inr):''}</option>`).join('')+'<option value="__mall">Kursmall (bara frågor)</option>';
+  sel.value=student;
+  const vs=visible();
+  const h=location.hash.slice(1);
+  view=(vs.find(c=>hashOf(c.id)===h)||vs.find(c=>c.id===view)||vs[0]||{}).id||'';
+  const groups=Object.values(D.M).map(m=>({m,cs:vs.filter(c=>c.mod===m.id)})).filter(g=>g.cs.length);
+  $('#nav').innerHTML=groups.map(g=>`<div class="grp" style="--gc:${esc(g.m.c)};--gl:${esc(g.m.l)}"><b><i></i>${esc(g.m.namn)}</b>${g.cs.map(c=>`<button class="tab" type="button" data-v="${esc(c.id)}" aria-pressed="${c.id===view}">${esc(c.namn)}<small>${esc(c.status==='klar'?countFor(c.id)+' lappar':c.status)}</small></button>`).join('')}</div>`).join('');
+  const pr=Object.keys(D.K).filter(k=>/^Princip/.test(k)).map(k=>`<span>${esc(D.K[k])}</span>`).join('');
+  $('#prin').innerHTML=(D.K['Löfte']?`<strong>${esc(D.K['Löfte'])}</strong>`:'')+pr;
+  renderView();
+}
+function countFor(cid){if(student==='__mall')return 0;const fs=new Set(D.F.filter(f=>f.can===cid).map(f=>f.id));return D.A.filter(a=>a.stud===student&&fs.has(a.f)).length}
+function answers(fid){return student==='__mall'?[]:D.A.filter(a=>a.stud===student&&a.f===fid)}
+function zone(f,cls){
+  const st=answers(f.id).map(a=>`<button type="button" class="st${a._saving?' saving':''}" draggable="${live}" data-a="${esc(a.id)}">${esc(a.text)}</button>`).join('');
+  const add=student==='__mall'?'':`<button type="button" class="add" data-add="${esc(f.id)}">+ Lägg till</button>`;
+  return `<section class="z ${cls||'c'}" data-f="${esc(f.id)}" data-p="${esc(f.plats)}" style="grid-area:${/^[a-z]+\d?$/.test(f.plats)&&!['rader','celler','hoger','kolumner','matris','bred'].includes(f.plats)&&!/^r\d|^t\d/.test(f.plats)?esc(f.plats):'auto'}"><div class="zh">${f.nr?`<span class="nr">${esc(f.nr)}</span>`:''}<h3>${esc(f.namn)}</h3></div><p class="zq">${esc(f.fraga)}</p><div class="sts">${st}</div>${add}</section>`;
+}
+function renderView(){
+  const c=D.C.find(x=>x.id===view);
+  const main=$('#main');
+  if(!c){main.innerHTML='<div class="empty"><h2>Inga canvasar att visa</h2><p>Sätt Visas till ja för minst en canvas i fliken Canvasar.</p></div>';return}
+  const m=D.M[c.mod]||{c:'#E6E6E6',l:'#F5F5F5',namn:''};
+  document.documentElement.style.setProperty('--c',m.c);document.documentElement.style.setProperty('--l',m.l);
+  const fs=D.F.filter(f=>f.can===c.id), by=p=>fs.find(f=>f.plats===p);
+  let body='';
+  if(c.form==='kryss'&&['v','u','h','n','m'].every(by)){
+    body=`<div class="kryss"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="100" stroke="#fff" stroke-width=".35" vector-effect="non-scaling-stroke"/><line x1="100" y1="0" x2="0" y2="100" stroke="#fff" stroke-width=".35" vector-effect="non-scaling-stroke"/></svg>${['u','v','m','h','n'].map(p=>zone(by(p))).join('')}</div>`;
+  }else if(c.form==='diamant'&&by('m')){
+    body=`<div class="diam"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,0 100,50 50,100 0,50" fill="var(--c)"/><line x1="50" y1="0" x2="50" y2="100" stroke="var(--bg)" stroke-width="6" vector-effect="non-scaling-stroke"/><line x1="0" y1="50" x2="100" y2="50" stroke="var(--bg)" stroke-width="6" vector-effect="non-scaling-stroke"/></svg>${['c1','c2','i1','i2','m','i3','i4','c3','c4'].map(by).filter(Boolean).map(f=>zone(f)).join('')}</div>`;
+  }else if(c.form==='tabell'&&by('rader')&&by('celler')){
+    body=passion(by('rader'),by('celler'),by('hoger'));
+  }else if(c.form==='portfolio'&&by('rader')&&by('kolumner')&&by('matris')){
+    body=`<div class="pf">${['t1','t2','t3'].map(by).filter(Boolean).map(f=>zone(f)).join('')}</div>`+matrix(by('rader'),by('kolumner'),by('matris'));
+  }else if(c.form==='relation'){
+    const white=new Set(['r1b','r1d','bred','r3b']);
+    body=`<div class="rel">${fs.map(f=>zone(f,white.has(f.plats)?'w':'c')).join('')}</div>`;
+  }else{
+    body=`<div class="lista">${fs.map(f=>zone(f)).join('')}</div>`;
+  }
+  const s=D.S.find(x=>x.id===student);
+  main.innerHTML=`<div class="band"><article class="sheet"><div class="head"><div><h2>${esc(c.namn)}</h2></div><div class="meta">${esc(m.namn)}${c.status?`<span class="chip">${esc(c.status)}</span>`:''}<br>${s?esc(s.namn):'Kursmall'}</div><p>${esc(c.instr)}</p><p class="meta">${esc(c.utf)}</p></div>${student==='__mall'?'<p class="note">Kursmallen visar frågorna utan svar. Välj en student för att se och skriva lappar.</p>':''}${body}</article></div>`;
+}
+function passion(fp,fc,fi){
+  const cols=fc.kol.length?fc.kol:['Självskattning'];
+  const rows=answers(fp.id), cells=answers(fc.id);
+  const gt=`minmax(180px,1.3fr) repeat(${cols.length},minmax(110px,1fr))${fi?' minmax(200px,1.4fr)':''}`;
+  let h=`<div class="hd cell"><b>${esc(fp.nr)} ${esc(fp.namn)}</b><br>${esc(fp.fraga)}</div>`+cols.map((k,i)=>`<div class="hd cell">${i===0?`<b>${esc(fc.nr)} ${esc(fc.namn)}</b><br>`:''}${esc(k)}</div>`).join('');
+  if(fi)h+=`<div class="ins" style="grid-column:${cols.length+2};grid-row:1 / span ${rows.length+2}">${zone(fi)}</div>`;
+  rows.forEach(r=>{h+=`<div class="cell pj"><button type="button" data-a="${esc(r.id)}">${esc(r.text)}</button></div>`+cols.map(k=>{const a=cells.find(x=>x.rad===r.id&&x.kol===k);return `<div class="cell"><textarea aria-label="${esc(r.text)}: ${esc(k)}" data-cell="${esc(fc.id)}" data-rad="${esc(r.id)}" data-kol="${esc(k)}" ${student==='__mall'||!live?'readonly':''}>${esc(a?a.text:'')}</textarea></div>`}).join('')});
+  h+=`<div class="cell pj">${student==='__mall'?'':`<button type="button" data-add="${esc(fp.id)}">+ Nytt projekt</button>`}</div>`+cols.map(()=>'<div class="cell"></div>').join('');
+  return `<div class="scroll"><div class="ptab" style="grid-template-columns:${gt}" data-adds="${esc(fp.id)}">${h}</div></div><p class="small">Ett projekt per rad. Skriv direkt i cellerna, det sparas när du lämnar cellen. Klicka på ett projektnamn för att ändra eller ta bort det.</p>`;
+}
+function matrix(fk,fp,fs){
+  const keys=answers(fk.id),projs=answers(fp.id),sc=answers(fs.id);
+  const val=(k,p)=>{const a=sc.find(x=>x.rad===k.id&&x.kol===p.id);return a?a.text:''};
+  const tot=projs.map(p=>keys.reduce((s,k)=>s+(parseFloat(String(val(k,p)).replace(',','.'))||0),0));
+  const max=Math.max(1,...tot), ro=student==='__mall'||!live?'readonly':'';
+  const add=student==='__mall'?'':`<button type="button" class="add" data-add="${esc(fk.id)}">+ Nyckel</button> <button type="button" class="add" data-add="${esc(fp.id)}">+ Projekt</button>`;
+  return `<div class="z w" style="margin-top:14px"><div class="zh"><span class="nr">${esc(fk.nr)}–${esc(fs.nr)}</span><h3>${esc(fk.namn)}, ${esc(fp.namn.toLowerCase())} och ${esc(fs.namn.toLowerCase())}</h3></div><p class="zq">${esc(fk.fraga)} ${esc(fp.fraga)} ${esc(fs.fraga)}</p>
+  <div class="scroll mx"><table><thead><tr><th class="k">Nyckel</th>${projs.map(p=>`<th><button type="button" data-a="${esc(p.id)}">${esc(p.text)}</button></th>`).join('')}</tr></thead><tbody>${keys.map(k=>`<tr><th class="k"><button type="button" data-a="${esc(k.id)}">${esc(k.text)}</button></th>${projs.map(p=>`<td><input type="number" min="1" max="10" step="1" inputmode="numeric" aria-label="${esc(k.text)}, ${esc(p.text)}" data-cell="${esc(fs.id)}" data-rad="${esc(k.id)}" data-kol="${esc(p.id)}" value="${esc(val(k,p))}" ${ro}></td>`).join('')}</tr>`).join('')}</tbody>
+  <tfoot><tr><td>Totalt</td>${tot.map(t=>`<td>${t}<div class="bar" style="width:${Math.round(t/max*100)}%"></div></td>`).join('')}</tr></tfoot></table></div>${add}</div>`;
+}
+
+/* ---------- writes ---------- */
+function guard(){if(!live){toast('Förhandsvisning: koppla Google Sheets för att spara.');return false}if(student==='__mall')return false;return true}
+async function findRows(ids){const col=await get('Svar!A2:B');const out={};col.forEach((r,i)=>{if(ids.includes(r[0])&&r[1]===student)out[r[0]]=i+2});return out}
+async function nextId(){const col=await get('Svar!A2:A');let mx=0;col.forEach(r=>{const n=parseInt(String(r[0]||'').replace(/\D/g,''),10);if(n>mx)mx=n});return 'S'+String(mx+1).padStart(4,'0')}
+async function addAnswer(fid,text,rad,kol){
+  if(!guard())return;
+  const tmp={id:'tmp'+Date.now(),stud:student,f:fid,text,rad:rad||'',kol:kol||'',src:'sida',_saving:true};
+  D.A.push(tmp);renderView();busy++;
+  try{const id=await nextId();const now=stamp();
+    await batch([{appendCells:{sheetId:SVAR_ID,rows:[{values:[id,student,fid,text,rad||'',kol||'','sida',now,now].map(sv)}],fields:'userEnteredValue'}}]);
+    tmp.id=id;delete tmp._saving;
+  }catch(e){D.A=D.A.filter(a=>a!==tmp);toast(errMsg(e))}
+  busy--;renderView();refreshSoon();
+}
+async function updateAnswer(a,patch){
+  if(!guard())return;
+  const old={...a};Object.assign(a,patch,{_saving:true});renderView();busy++;
+  try{const rows=await findRows([a.id]);const r=rows[a.id];if(!r)throw {message:'Lappen finns inte längre i arket. Läs om sidan.'};
+    const now=stamp();
+    await batch([{updateCells:{start:{sheetId:SVAR_ID,rowIndex:r-1,columnIndex:2},rows:[{values:[a.f,a.text].map(sv)}],fields:'userEnteredValue'}},{updateCells:{start:{sheetId:SVAR_ID,rowIndex:r-1,columnIndex:8},rows:[{values:[sv(now)]}],fields:'userEnteredValue'}}]);
+    delete a._saving;
+  }catch(e){Object.assign(a,old);delete a._saving;toast(errMsg(e))}
+  busy--;renderView();refreshSoon();
+}
+async function deleteAnswers(list){
+  if(!guard()||!list.length)return;
+  const ids=list.map(a=>a.id), keep=D.A;D.A=D.A.filter(a=>!ids.includes(a.id));renderView();busy++;
+  try{const rows=await findRows(ids);const rs=Object.values(rows).sort((x,y)=>y-x);
+    if(rs.length)await batch(rs.map(r=>({deleteDimension:{range:{sheetId:SVAR_ID,dimension:'ROWS',startIndex:r-1,endIndex:r}}})));
+  }catch(e){D.A=keep;toast(errMsg(e))}
+  busy--;renderView();refreshSoon();
+}
+async function saveCell(el){
+  const fid=el.dataset.cell,rad=el.dataset.rad,kol=el.dataset.kol;let v=el.value.trim();
+  const a=D.A.find(x=>x.stud===student&&x.f===fid&&x.rad===rad&&x.kol===kol);
+  if(el.type==='number'&&v!==''){const n=Math.round(Number(v));if(!(n>=1&&n<=10)){toast('Poäng är 1 till 10.');el.value=a?a.text:'';return}v=n}
+  if(a&&String(a.text)===String(v))return;
+  if(!a&&v==='')return;
+  if(a&&v==='')return deleteAnswers([a]);
+  if(a)return updateAnswer(a,{text:v});
+  return addAnswer(fid,v,rad,kol);
+}
+let rt=null;function refreshSoon(){clearTimeout(rt);rt=setTimeout(()=>{if(!busy&&!editing)load(true)},2500)}
+async function addStudent(namn,inr,grupp){
+  if(!live){toast('Förhandsvisning: koppla Google Sheets för att spara.');return}
+  try{const col=await get('Studenter!A2:A');const ids=new Set(col.map(r=>r[0]));
+    let base=namn.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'student',id=base,i=2;while(ids.has(id))id=base+'-'+i++;
+    const row=col.length+1;const d=new Date();
+    await batch([{updateCells:{start:{sheetId:STUD_ID,rowIndex:row,columnIndex:0},rows:[{values:[id,namn,inr,grupp,d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())].map(sv)}],fields:'userEnteredValue'}}]);
+    student=id;store.set('you-stud',id);await load(true);toast(namn+' är tillagd.');
+  }catch(e){toast(errMsg(e))}
+}
+
+/* ---------- interaction ---------- */
+function openPanel(a){
+  const f=D.F.find(x=>x.id===a.f);if(!f)return;editing=a;
+  $('#pTitle').textContent=f.namn;$('#pText').value=a.text;
+  const same=D.F.filter(x=>x.can===f.can&&!['celler','matris'].includes(x.plats));
+  $('#pField').innerHTML=same.map(x=>`<option value="${esc(x.id)}">${esc((x.nr?x.nr+' ':'')+x.namn)}</option>`).join('');$('#pField').value=a.f;
+  $('#pField').disabled=['rader','kolumner'].includes(f.plats);
+  $('#pMeta').textContent=[a.id,a.src&&('källa: '+a.src),a.andrad&&('ändrad '+a.andrad)].filter(Boolean).join(' · ');
+  $('#panel').classList.add('open');setTimeout(()=>$('#pText').focus(),50);
+}
+function closePanel(){$('#panel').classList.remove('open');editing=null}
+function confirmBox(title,html,yes){
+  return new Promise(res=>{$('#dTitle').textContent=title;$('#dBody').innerHTML=html;$('#dYes').textContent=yes||'OK';$('#dlg').hidden=false;
+    const done=v=>{$('#dlg').hidden=true;$('#dYes').onclick=$('#dNo').onclick=null;res(v)};$('#dYes').onclick=()=>done(true);$('#dNo').onclick=()=>done(false)})}
+function dependents(a){const f=D.F.find(x=>x.id===a.f);if(!f||!['rader','kolumner'].includes(f.plats))return [];
+  return D.A.filter(x=>x.stud===student&&(x.rad===a.id||x.kol===a.id))}
+function draft(zoneEl,fid){
+  if(!guard())return;
+  if(zoneEl.querySelector('.draft'))return zoneEl.querySelector('.draft').focus();
+  const t=document.createElement('textarea');t.className='draft';t.placeholder='Skriv och tryck Enter';t.setAttribute('aria-label','Ny lapp');
+  const host=zoneEl.querySelector('.sts')||zoneEl;host.after(t);t.focus();editing={draft:true};
+  const finish=save=>{const v=t.value.trim();t.remove();editing=null;if(save&&v)addAnswer(fid,v)};
+  t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();finish(true)}if(e.key==='Escape')finish(false)});
+  t.addEventListener('blur',()=>finish(true));
+}
+document.addEventListener('click',e=>{
+  const tab=e.target.closest('.tab');if(tab){location.hash=hashOf(tab.dataset.v);return}
+  const ad=e.target.closest('[data-add]');if(ad){const fid=ad.dataset.add;const z=ad.closest('.z')||ad.closest('.ptab');
+    const f=D.F.find(x=>x.id===fid);
+    if(f&&['rader','kolumner'].includes(f.plats)){const box=document.createElement('section');box.className='z c';box.innerHTML=`<div class="zh"><h3>${esc(f.namn)}</h3></div>`;
+      const host=ad.closest('.z')||ad.parentElement;host.after(box);draft(box,fid);return}
+    if(z)draft(z,fid);return}
+  const st=e.target.closest('[data-a]');if(st){const a=D.A.find(x=>x.id===st.dataset.a);if(a&&!a._saving){if(!live||student==='__mall')return toast('Förhandsvisning: koppla Google Sheets för att ändra.');openPanel(a)}}
+});
+$('#pClose').onclick=$('#pCancel').onclick=closePanel;
+$('#pSave').onclick=()=>{const a=editing;if(!a)return;const text=$('#pText').value.trim();const f=$('#pField').value;closePanel();
+  if(!text)return toast('Texten är tom. Använd Ta bort för att ta bort lappen.');
+  if(text!==a.text||f!==a.f)updateAnswer(a,{text,f})};
+$('#pDel').onclick=async()=>{const a=editing;if(!a)return;const dep=dependents(a);
+  const ok=await confirmBox('Ta bort lappen?',`<p>“${esc(a.text)}” tas bort ur arket.${dep.length?` ${dep.length} ifyllda celler som hör till den tas också bort.`:''}</p>`,'Ta bort');
+  if(ok){closePanel();deleteAnswers([a,...dep])}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editing&&!editing.draft)closePanel()});
+document.addEventListener('focusout',e=>{const el=e.target;if(el.matches&&el.matches('[data-cell]')&&!el.readOnly)saveCell(el)});
+document.addEventListener('keydown',e=>{const el=e.target;if(el.matches&&el.matches('input[data-cell]')&&e.key==='Enter')el.blur()});
+document.addEventListener('dragstart',e=>{const st=e.target.closest&&e.target.closest('.st[data-a]');if(st){dragId=st.dataset.a;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)}});
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('.z[data-f]');if(z&&dragId){e.preventDefault();document.querySelectorAll('.z.over').forEach(x=>x!==z&&x.classList.remove('over'));z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('.z.over');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.z[data-f]');document.querySelectorAll('.z.over').forEach(x=>x.classList.remove('over'));
+  if(!z||!dragId)return;e.preventDefault();const a=D.A.find(x=>x.id===dragId);dragId=null;const f=D.F.find(x=>x.id===z.dataset.f);
+  if(a&&f&&a.f!==f.id&&!['rader','kolumner','celler','matris'].includes(f.plats)&&!dependents(a).length)updateAnswer(a,{f:f.id})});
+document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.z.over').forEach(x=>x.classList.remove('over'))});
+$('#stud').onchange=e=>{student=e.target.value;store.set('you-stud',student);render()};
+$('#reload').onclick=()=>mcp?load():toast('Google Sheets är inte kopplat på den här sidan.');
+$('#newStud').onclick=async()=>{
+  const ok=await confirmBox('Ny student',`<p>Studenten läggs till i fliken Studenter.</p><div style="display:grid;gap:10px;margin-bottom:16px"><label class="small" for="nsN">Namn<input id="nsN" style="width:100%;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card)"></label><label class="small" for="nsI">Inriktning<input id="nsI" style="width:100%;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card)"></label><label class="small" for="nsG">Arbetsgrupp<input id="nsG" style="width:100%;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card)"></label></div>`,'Lägg till');
+  const n=($('#nsN')||{}).value?.trim();if(ok&&n)addStudent(n,$('#nsI').value.trim(),$('#nsG').value.trim())};
+window.addEventListener('hashchange',()=>{if(D)render()});
+const freshen=()=>{if(document.visibilityState==='visible'&&mcp&&live&&Date.now()-lastLoad>30000&&!editing&&!busy&&!dragId&&!document.activeElement?.matches?.('[data-cell]'))load(true)};
+document.addEventListener('visibilitychange',freshen);window.addEventListener('focus',freshen);setInterval(freshen,120000);
+
+(async()=>{
+  try{mcp=window.claude&&window.claude.use?await window.claude.use('mcp'):null}catch(e){mcp=null}
+  if(!mcp){D=parse(SEED);status('Inte kopplad till Google Sheets',true);render();
+    toast('Sidan använder din Google Sheets-koppling i Claude. Öppna den i claude.ai med kopplingen påslagen och tillåt sidan att använda den.');return}
+  load();
+})();
+}
+</script>
+</body>
+</html>

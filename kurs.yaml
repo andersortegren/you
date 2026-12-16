@@ -1,0 +1,223 @@
+# You — kursens källa (version 0.2, 2026-11-19)
+#
+# Den här filen beskriver kursens struktur: moduler -> canvasar -> fält.
+# FigJam-boarden byggs från den, och Claude använder samma id:n när en
+# student arbetar textbaserat. Svar lagras per student (se studenter/).
+#
+# Id-regel: <modul>.<canvas>.<fält>, t.ex. who.me.rotpassion.
+# Samma id står i FigJam-sektionens namn, så boarden och texten kan synkas.
+#
+# status: klar = innehåll finns från tidigare år, utkast = delvis, saknas = att definiera
+
+kurs:
+  namn: You
+  skola: Berghs
+  löfte: Ett uppdrag där kunden är du själv om 150 dagar.
+  principer:
+    - Kvantitet före kvalitet, åtminstone till en början.
+    - Sprid ut processen, sitt varken för länge eller för kort.
+    - Acceptera att det skaver, du tränar ovana muskler.
+    - Det är inte ett steg tillbaka att ändra sig. Målet är inte att bli klar.
+
+moduler:
+
+  - id: start
+    namn: Start
+    färg: "#E6E6E6"
+    syfte: Oförberedd uppvärmning och nollmätning av det du har i huvudet idag.
+    canvasar:
+      - id: journeymap
+        namn: Journeymap to Berghs
+        status: klar
+        utförande: 5 minuter för dig själv.
+        instruktion: Kartlägg processen från idén att gå på Berghs, ansökningen och tiden på skolan. Blicka bakåt och framåt.
+        fält:
+          - {id: "ide", namn: "Idé", fråga: "Hur kändes det när idén kom?"}
+          - {id: "ansokan", namn: "Ansökan", fråga: "Hur kändes ansökan?"}
+          - {id: "ar1", namn: "Första året", fråga: "Toppar och dalar?"}
+          - {id: "ar2", namn: "Andra året", fråga: "Toppar och dalar?"}
+          - {id: "examen", namn: "Examen", fråga: "Hur ser du på examen?"}
+          - {id: "livet", namn: "Livet", fråga: "Vad händer sen?"}
+      - id: suckerpunch
+        namn: Suckerpunch
+        status: klar
+        utförande: 10 minuter för dig själv.
+        instruktion: Besvara på magkänsla utan att tänka för mycket. Titta tillbaka hit senare i processen.
+        fält:
+          - {id: "styrkor", namn: "Styrkor", fråga: "Detta är mina styrkor"}
+          - {id: "passion", namn: "Passion", fråga: "Detta är min passion/drivkraft"}
+          - {id: "roll", namn: "Roll", fråga: "Den här funktionen/rollen vill jag ha"}
+          - {id: "arbetsplats", namn: "Arbetsplats", fråga: "Den här arbetsplatsen vill jag ha"}
+          - {id: "dromkund", namn: "Drömkund", fråga: "Detta är min drömkund"}
+      - id: intervju
+        namn: Intervju i tretal
+        status: klar
+        utförande: 30 minuter i arbetsgruppen, 10 minuter per person.
+        instruktion: En pratar, en lyssnar aktivt och frågar nyfiket, en antecknar. Sedan byter ni.
+        fält:
+          - {id: "bra-pa", namn: "Bra på", fråga: "Vad är du bra på?"}
+          - {id: "roligt", namn: "Roligt", fråga: "Vad tycker du är roligt?"}
+          - {id: "som-bast", namn: "Som bäst", fråga: "När är du som bäst?"}
+          - {id: "jobbigt", namn: "Jobbigt", fråga: "Vad tycker du är jobbigt?"}
+          - {id: "utbildning", namn: "Utbildningen", fråga: "Vart ska din utbildning ta dig?"}
+          - {id: "varfor", namn: "Varför", fråga: "Varför det?"}
+
+  - id: who
+    namn: Who
+    färg: "#FFE08A"
+    syfte: Utforska dig själv som person och kreatör och skapa en stark hypotes om vad som driver dig.
+    canvasar:
+      - id: we
+        namn: We Canvas
+        status: klar
+        utförande: I arbetsgruppen, ca 60 minuter.
+        instruktion: Forma kulturen i gruppen som gör resan tillsammans. 5 minuter enskilt per ruta, sedan 10 minuter diskussion.
+        fält:
+          - {id: "medlemmar", nr: "1", namn: "Medlemmar", fråga: "Vilka är med i gruppen?"}
+          - {id: "behov", nr: "2", namn: "Behov", fråga: "Vad ser ni för behov av gruppen?"}
+          - {id: "forvantningar", nr: "3", namn: "Förväntningar", fråga: "Vilka förväntningar har ni på varandra?"}
+          - {id: "kultur", nr: "4", namn: "Kultur", fråga: "Vilken typ av kultur vill ni ha i gruppen?"}
+          - {id: "loften", nr: "5", namn: "Löften", fråga: "Vilka 2–5 löften vill ni ge varandra?"}
+      - id: passion
+        namn: Passion Canvas
+        status: klar
+        utförande: Workshop på lektionstid. Förbered tumnaglar av tidigare projekt.
+        instruktion: En emotionell utvärdering av tidigare arbeten. Både ett rationellt lager (styrkor, förmågor) och ett emotionellt (intressen, drivkrafter).
+        fält:
+          - {id: "projekt", nr: "1", namn: "Projekt", fråga: "Vilka projekt inventerar du?"}
+          - {id: "sjalvskattning", nr: "2", namn: "Självskattning", fråga: "Per projekt: resultatet blev, resultatet känns, rollen jag hade, jag bidrog med, främsta förmågor, största utmaning, mest stolt över."}
+          - {id: "insikter", nr: "3", namn: "Insikter", fråga: "Vad får du syn på?"}
+      - id: me
+        namn: Me Canvas
+        status: klar
+        utförande: Fritt under kursens tre första veckor. Återbesök under hela kursen.
+        instruktion: Fyll fälten med allt du och människor du bjuder in kan komma på. Följ siffrorna eller gå på känsla.
+        fält:
+          - {id: "kunskaper", nr: "1", namn: "Kunskaper, styrkor och förmågor", fråga: "Saker du lärt dig och är bra på, och saker du har talang för."}
+          - {id: "passioner", nr: "2", namn: "Passioner, intressen och drivkrafter", fråga: "Saker du gillar, och vad som driver dig och ger mening."}
+          - {id: "bigfive", nr: "3a", namn: "Big Five", fråga: "Neuroticism, extraversion, öppenhet, vänlighet, samvetsgrannhet (0–120). Key takeaways?"}
+          - {id: "riasec", nr: "3b", namn: "RIASEC", fråga: "Praktisk, analytisk, skapande, social, driftig, noggrann (0–100)."}
+          - {id: "golden-circle", nr: "3c", namn: "Golden Circle", fråga: "Ditt why, how och what."}
+          - {id: "mera-mindre", nr: "4", namn: "Mera av / mindre av / bucketlist", fråga: "Vad vill du göra mer och mindre av? Vad vill du hinna i livet?"}
+          - {id: "rotpassion", nr: "5", namn: "Rotpassion", fråga: "Den röda tråd som alla övningar tillsammans pekar på."}
+
+  - id: what
+    namn: What
+    färg: "#F9C9D2"
+    syfte: Utveckla en konkret hypotes om roll och arbetsplats.
+    canvasar:
+      - id: target
+        namn: Target Canvas
+        status: klar
+        utförande: Ensam eller med arbetsgruppen.
+        instruktion: Hitta det viktigaste i ruta 1, 2 och 4, rangordna arbetsplatserna i ruta 3. Topp 3 hamnar i mitten, och nummer ett blir målet i kommande övningar.
+        fält:
+          - {id: "kompetenser", nr: "1", namn: "Kompetenser", fråga: "Vad vill du använda för kunskaper och styrkor i ditt arbete?"}
+          - {id: "kunder", nr: "2", namn: "Kunder", fråga: "Vad ska din framtida arbetsplats ha för kunder?"}
+          - {id: "arbetsplatser", nr: "3", namn: "Arbetsplatser", fråga: "Vilka är tänkbara arbetsplatser för dig?"}
+          - {id: "forvantningar", nr: "4", namn: "Förväntningar", fråga: "Vad har du för personliga förväntningar på din framtida arbetsplats?"}
+          - {id: "topp3", nr: "5", namn: "Topp 3", fråga: "Vilka tre arbetsplatser matchar bäst?"}
+      - id: portfolio
+        namn: Portfolio Canvas
+        status: klar
+        utförande: Workshop på lektionstid med arbetsgruppen.
+        instruktion: En rationell utvärdering av tidigare arbeten mot de nycklar som krävs för att nå målet.
+        fält:
+          - {id: "mal", nr: "1", namn: "Mål", fråga: "Vart är du på väg? (från Target 5)"}
+          - {id: "nycklar", nr: "2", namn: "Nycklar", fråga: "Kunskaper, förmågor och fördelar som tar dig dit."}
+          - {id: "lyfta", nr: "3", namn: "Projekt att lyfta", fråga: "Vilka projekt vill du lyfta?"}
+          - {id: "poang", nr: "4", namn: "Poäng", fråga: "Ge varje projekt 1–10 poäng per nyckel."}
+          - {id: "forsta-femman", nr: "5", namn: "Första femman", fråga: "Dina fem bästa projekt."}
+          - {id: "saknas", nr: "6", namn: "Saknas", fråga: "Vad saknas på din resa?"}
+      - id: branschpanel
+        namn: Branschpaneler
+        status: utkast
+        utförande: Lektion med inbjudna paneler (bransch, kreatörer, direktörer).
+        instruktion: Testa din hypotes mot människor som sitter där du vill vara.
+        fält:
+          - {id: "fragor", namn: "Mina frågor", fråga: "Vad vill du fråga panelen?"}
+          - {id: "lardomar", namn: "Lärdomar", fråga: "Vad tar du med dig? Vad stärker eller utmanar din hypotes?"}
+
+  # How ändrad 2026-11-19 (Anders): från "hur gör du projektet" till "hur beskriver du dig själv".
+  # Projektets canvasar (Project Canvas, brief, pitch, tidplan) har flyttat till modulen Projekt.
+  - id: how
+    namn: How
+    färg: "#A8E6D8"
+    syfte: Hur beskriver du dig själv? Omsätt insikterna från Who och What i en berättelse, en pitch och kanaler som tar dig närmare målet.
+    canvasar:
+      - id: relation
+        namn: Relation Canvas
+        status: klar
+        utförande: Ensam eller med arbetsgruppen.
+        instruktion: Formulera hur du beskriver dig själv och välj de kanaler där du ska synas och bygga relationer.
+        fält:
+          - {id: "mal", nr: "1", namn: "Mål", fråga: "Vart är du på väg? (Target 5)"}
+          - {id: "nycklar", nr: "2", namn: "Nycklar", fråga: "Fördelarna som tar dig dit. (Portfolio 2)"}
+          - {id: "pitch", nr: "3", namn: "Elevator pitch", fråga: "Detta är min hisspitch. (Me Canvas)"}
+          - {id: "nyckelord", nr: "4", namn: "Nyckelord", fråga: "Nyckelord från hisspitchen."}
+          - {id: "kanaler", nr: "5", namn: "Kanaler", fråga: "Vilka kanaler är intressanta?"}
+          - {id: "prioriterade", nr: "6", namn: "Prioriterade kanaler", fråga: "Vilka max fyra kanaler prioriterar du?"}
+          - {id: "aktion", nr: "7", namn: "Aktion och syfte", fråga: "Vad ska du göra i kanalen och varför?"}
+          - {id: "frekvens", nr: "8", namn: "Mål och frekvens", fråga: "Hur ofta och när ska du fira?"}
+      - id: digital
+        namn: Digital Canvas
+        status: utkast
+        utförande: Att definiera med Erik.
+        instruktion: Gör berättelsen konkret i portfolio, CV och profiler. Utkast till fält, ej beslutat.
+        fält:
+          - {id: "portfolio", nr: "1", namn: "Portfolio", fråga: "Vilka projekt visar du, i vilken ordning? (Portfolio 5)"}
+          - {id: "cv", nr: "2", namn: "CV", fråga: "Vad ska CV:t säga om dig på tio sekunder?"}
+          - {id: "profil", nr: "3", namn: "Profiltext", fråga: "Hur beskriver du dig själv i en mening? (Relation 3–4)"}
+
+  - id: projekt
+    namn: Projekt
+    färg: "#C9DEFA"
+    syfte: Kravställ, planera och genomför ditt eget projekt med mentor, och presentera det.
+    canvasar:
+      - id: project
+        namn: Project Canvas
+        status: klar
+        utförande: Ensam eller med arbetsgruppen.
+        instruktion: Kravställ projektet du har halva kursen på dig att förverkliga.
+        fält:
+          - {id: "mal", nr: "1", namn: "Mål", fråga: "Vilken arbetsplats siktar du mot? (Target 5)"}
+          - {id: "forvantningar", nr: "2", namn: "Förväntningar", fråga: "Vilka förväntningar finns på dig? (Target 1)"}
+          - {id: "portfolio", nr: "3", namn: "Portfolio", fråga: "Vad saknas mest i din portfolio? (Portfolio 6)"}
+          - {id: "egenskaper", nr: "4", namn: "Egenskaper", fråga: "Vad vill du visa av dina egenskaper?"}
+          - {id: "projekt", nr: "5", namn: "Projekt", fråga: "Beskriv projektet, delmålen och mentorn."}
+      - id: brief
+        namn: Kreativ brief
+        status: saknas
+        utförande: Att definiera.
+        instruktion: Att definiera.
+        fält:
+          - {id: "brief", namn: "Brief", fråga: "Att definiera"}
+      - id: pitch
+        namn: Projektpitch
+        status: saknas
+        utförande: Att definiera.
+        instruktion: Att definiera.
+        fält:
+          - {id: "pitch", namn: "Pitch", fråga: "Att definiera"}
+      - id: plan
+        namn: Tidplan och risk
+        status: saknas
+        utförande: Att definiera.
+        instruktion: Produktionsledning av det egna projektet.
+        fält:
+          - {id: "tidplan", namn: "Tidplan", fråga: "Vilka delmål, när?"}
+          - {id: "risker", namn: "Risker", fråga: "Vad kan gå fel och vad gör du då?"}
+      - id: genomforande
+        namn: Eget projekt
+        status: utkast
+        utförande: Andra halvan av kursen, med mentor.
+        instruktion: Följ tidplanen, stäm av med mentorn och dokumentera.
+        fält:
+          - {id: "mentor", namn: "Mentor", fråga: "Vem är din mentor och när ses ni?"}
+          - {id: "logg", namn: "Logg", fråga: "Vad har hänt sedan sist?"}
+          - {id: "slutpresentation", namn: "Slutpresentation", fråga: "Vad vill du visa och säga?"}
+
+rutiner:
+  - {id: "buddy", namn: "Buddy check", beskrivning: "Kort avstämning med din buddy."}
+  - {id: "checkin", namn: "Check in / check ut", beskrivning: "Inled och avsluta varje tillfälle."}
+  - {id: "atervand", namn: "Återvänd till canvasarna", beskrivning: "Uppdatera tidigare canvasar när du får nya insikter."}

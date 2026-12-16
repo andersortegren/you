@@ -1,0 +1,41 @@
+# Påhittad teststudent. Svar per fält-id från kurs.yaml.
+# källa per svar: claude = skrivet i Claude, figjam = lagt som sticky på boarden
+student: Alex Exempel
+inriktning: Art director
+board: https://www.figma.com/board/P9Do1dlblA5AjCGZZzXExA/You
+uppdaterad: 2026-11-19
+
+svar:
+  who.me.kunskaper:
+    - {text: "Typografi och layout", källa: claude}
+    - {text: "Snabb på att skissa idéer", källa: claude}
+    - {text: "Lugn när det brinner", källa: claude}
+  who.me.passioner:
+    - {text: "Skivomslag och musik", källa: claude}
+    - {text: "Att förklara svåra saker enkelt", källa: claude}
+  who.me.bigfive:
+    - {text: "Öppenhet 98/120, Samvetsgrannhet 71/120", källa: claude}
+  who.me.riasec:
+    - {text: "Skapande 88, Social 64, Praktisk 41", källa: claude}
+  who.me.golden-circle:
+    - {text: "Why: göra det komplexa begripligt", källa: claude}
+  who.me.mera-mindre:
+    - {text: "Mera: egna projekt", källa: claude}
+    - {text: "Mindre: pitchar utan feedback", källa: claude}
+  who.me.rotpassion:
+    - {text: "Att göra det komplexa begripligt", källa: claude}
+
+  what.target.kompetenser:
+    - {text: "Koncept och typografi", källa: claude}
+  what.target.kunder:
+    - {text: "Kultur och kunskap", källa: claude}
+    - {text: "Offentlig sektor", källa: claude}
+    - {text: "Musikbranschen", källa: figjam}   # läst från boarden 2026-11-19
+  what.target.arbetsplatser:
+    - {text: "Mellanstor byrå", källa: claude}
+    - {text: "Inhouse på museum", källa: claude}
+    - {text: "Designstudio", källa: claude}
+  what.target.forvantningar:
+    - {text: "Senior som coachar", källa: claude}
+  what.target.topp3:
+    - {text: "1. Designstudio", källa: claude}
