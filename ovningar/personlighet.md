@@ -1,7 +1,7 @@
 ---
 namn: Personlighet i You · förslag
-version: 0.1 (2026-12-16, utkast för Anders)
-status: förslag, inte beslutat
+version: 0.2 (2026-12-16)
+status: paketet beslutat (fullt), resten förslag
 ---
 
 # Personlighet i You · förslag
@@ -124,7 +124,7 @@ självinsikt, inte bedömning, och att det aldrig betygsätts.
 
 ## 7. Nästa steg om du gillar riktningen
 
-1. Bestäm paketet (se frågan i tråden) och integritetsmodellen.
+1. ~~Bestäm paketet~~ **Beslutat 2026-12-16: fullt paket** (Big Five 120, RIASEC, värdekort, andras bild). Kvar: integritetsmodellen.
 2. Lägg in `who.personlighet` i Fält-fliken och kurskartan.
 3. Översätt RIASEC-markörerna och värdekorten till svenska (granskas av dig/Erik).
 4. Bygg testsidorna i MCP-servern.
