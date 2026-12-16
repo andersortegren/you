@@ -1,9 +1,9 @@
 ---
-namn: Personlighetscanvas · frågor och kort (svenska)
+namn: Personlighet (Me Canvas, spår 3) · frågor och kort (svenska)
 version: 0.1 (2026-12-16, översättningsutkast, granskas av Anders/Erik)
 ---
 
-# Personlighetscanvas · frågor och kort
+# Personlighet (Me Canvas, spår 3) · frågor och kort
 
 Tre instrument enligt beslutet 2026-12-16 (fullt paket). Översättningarna är mina utkast.
 Läs särskilt om något låter konstigt för en Berghs-student. Ändra gärna ord, men behåll
@@ -11,7 +11,7 @@ Läs särskilt om något låter konstigt för en Berghs-student. Ändra gärna o
 
 ---
 
-## 1. Big Five (ruta 1)
+## 1. Big Five (Mätt)
 
 Ingen översättning behövs. Vi använder IPIP-NEO-120 med den svenska översättning som redan finns
 (samma som bigfive-test.com/sv, MIT-licens, npm `@alheimsins/b5-johnson-120-ipip-neo-pi-r`, `data/sv/questions.json`).
@@ -30,7 +30,7 @@ Svenska namn vi använder mot studenterna:
 
 ---
 
-## 2. Intressen, RIASEC (ruta 2)
+## 2. Intressen, RIASEC (Mätt)
 
 **Källa:** O\*NET® Interest Profiler Short Form (60 arbetsuppgifter), U.S. Department of Labor,
 licens CC BY 4.0. Kräver att vi anger källan och att det är en översättning.
@@ -125,7 +125,7 @@ Det säger mer om roll inom branschen men är inte forskning. Markera det i så 
 
 ---
 
-## 3. Värderingar, kortsortering (ruta 3)
+## 3. Värderingar, kortsortering (Mätt)
 
 **Källa och licens:** Strukturen (sex arbetsvärden, 20 kort, sortera fyra per kolumn) kommer från
 O\*NET® Work Importance Locator. Det är ett pensionerat verktyg, och originalkorten är upphovsrättsskyddade
@@ -161,14 +161,14 @@ omskrivna med egna ord på svenska, inte ordagranna översättningar. Strukturen
 
 **Poäng:** kolumnens nummer per kort. Prestation = summa × 3, Självständighet, Erkännande,
 Relationer och Stöd = summa × 2, Arbetsvillkor = summa. Då hamnar alla på samma skala.
-Lägg de två högsta värdena och dina fyra kort i kolumn 5 i ruta 3.
+Lägg de två högsta värdena och dina fyra kort i kolumn 5 i fältet Mätt.
 
 **I FigJam:** 20 färdiga lappar med bokstav och text, fem kolumner med plats för fyra lappar var.
 Värdet står inte på lappen (det ska inte styra), Claude eller ett formulär räknar.
 
 ---
 
-## 4. Andras bild (ruta 4)
+## 4. Andras bild (Andras bild)
 
 Förslag: Mini-IPIP (20 påståenden ur samma IPIP-pool, public domain) omskrivna i tredje person,
 *"[Namn] oroar sig över saker"*. Buddyn och en person utanför Berghs fyller i. Ger fem domänpoäng (4–20)

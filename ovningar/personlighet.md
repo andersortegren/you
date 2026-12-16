@@ -1,6 +1,6 @@
 ---
 namn: Personlighet i You · förslag
-version: 0.2 (2026-12-16)
+version: 0.3 (2026-12-16)
 status: paketet beslutat (fullt), resten förslag
 ---
 
@@ -9,8 +9,7 @@ status: paketet beslutat (fullt), resten förslag
 **Kort:** Vi kan göra hela testet i kursen i stället för att länka ut. Instrumenten bakom två av
 de tre länkarna är fria att använda (även kommersiellt), och det finns redan en svensk översättning
 av Big Five-testet. 16personalities bör vi släppa som test men kunna översätta om studenten redan gjort det.
-Förslaget är att lyfta ut Spår 3 ur Me Canvas till en egen canvas, **Personlighetscanvas**, med fyra
-mätningar, en spegling via andra och en tolkning som matar Me, Target och briefen.
+Beslut: Spår 3 i Me Canvas blir större (mätningar, andras bild, stämmer och skaver), och Golden Circle tas bort.
 
 ---
 
@@ -43,36 +42,30 @@ HEXACO-60 och BFI-2 är bra men bara fria för icke-kommersiell forskning. Undvi
 
 ---
 
-## 3. Förslag: Personlighetscanvas (`who.personlighet`)
+## 3. Beslut: ett större Spår 3 i Me Canvas
 
-Ett eget block i Who, mellan Passion och Me. Me Canvas Spår 3 behåller fältet `who.me.personlighet`,
-men det blir **slutsatsen** härifrån i stället för rå poäng. Golden Circle stannar i Me.
-
-Samma logik som de andra canvasarna: rutor 1–4 samlar, 5 i mitten väljer.
+**Ändrat 2026-12-16 (Anders):** ingen egen canvas. Personligheten blir ett större Spår 3 i Me Canvas,
+och **Golden Circle tas bort** (dess Why är i praktiken rotpassionen, What och How överlappar Spår 1 och Relation).
+Frågan "varför gör du det du gör?" lever kvar som ingång till rotpassionen i kurskartan.
 
 | Ruta | Fält | Fråga | Hur |
 |---|---|---|---|
-| 1 | `who.personlighet.bigfive` | Hur beskriver du dig själv? | Big Five 120 frågor, ca 15 min. Fem domäner + topp/botten-fasetter. |
-| 2 | `who.personlighet.intressen` | Vilket arbete tycker du om? | RIASEC 48 uppgifter, ca 7 min. Holland-kod, tre bokstäver. |
-| 3 | `who.personlighet.varderingar` | Vad måste ett jobb ge dig? | Kortsortering av 20 arbetsbehov, ca 10 min. Topp 5 och botten 5. |
-| 4 | `who.personlighet.andras-bild` | Hur ser andra dig? | Buddyn och en person utanför Berghs fyller i kortversionen om dig. Jämför. |
-| 5 | `who.personlighet.sa-funkar-jag` | Så funkar jag | 3–5 meningar i egna ord: *jag är som bäst när ..., jag dräneras av ..., ge mig ...* |
+| 3 · Mätt (vad) | `who.me.personlighet` | Dina resultat och det som sticker ut | Big Five 120 (ca 15 min), RIASEC 60 (ca 7 min), värdekort (ca 10 min). Domäner, extrema fasetter, Holland-kod, topp 5 värdekort. |
+| 3 · Andras bild (vad) | `who.me.andras-bild` | Hur ser andra dig? | Buddyn och en person utanför Berghs fyller i kortversionen om dig. Lägg det som skiljer mest. |
+| 3b · Stämmer och skaver (varför) | `who.me.stammer-skaver` | Vad känner du igen, vad skaver, och varför? | Reflektion. Det som skaver är ofta det mest intressanta. |
 
-Plus två reflektionsfält som Claude eller studenten fyller under vägen:
-- `who.personlighet.stammer` · vad i resultatet känns igen
-- `who.personlighet.skaver` · vad som förvånar eller känns fel (ofta det mest intressanta)
+Spår 3 matar rotpassionen som de andra spåren. `who.me.golden-circle` finns kvar i databasen för gamla svar men visas inte.
 
 **Kopplingar (nya rader till kurskartan, avsnitt 7):**
 
 | Från | Till | Vad som flyttas |
 |---|---|---|
-| who.personlighet | who.me | slutsatsen till Spår 3, varför-frågor till drivkrafter |
-| who.personlighet | what.target | arbetsvärden till förväntningar, Holland-kod till roll |
-| who.personlighet | projekt.brief | *så funkar jag* till `ge-mig` och `ramar` |
-| start.suckerpunch | who.personlighet | styrkor att jämföra med testet |
+| who.me (spår 3) | what.target | värdekort till förväntningar, Holland-kod till roll |
+| who.me (spår 3) | projekt.brief | hur jag fungerar till `ge-mig` och `ramar` |
+| start.suckerpunch | who.me (spår 3) | styrkor att jämföra med testet |
 
-**Mättnad:** låg = inget test gjort · mellan = test gjorda men ingen egen reflektion, eller bara siffror ·
-hög = *så funkar jag* i egna ord, minst en sak som skaver är diskuterad, och andras bild är jämförd.
+**Mättnad för Spår 3:** låg = inget test gjort · mellan = test gjorda men bara siffror · hög = stämmer och skaver
+i egna ord med minst ett exempel, och andras bild jämförd.
 
 ---
 
@@ -125,10 +118,10 @@ självinsikt, inte bedömning, och att det aldrig betygsätts.
 ## 7. Nästa steg om du gillar riktningen
 
 1. ~~Bestäm paketet~~ **Beslutat 2026-12-16: fullt paket** (Big Five 120, RIASEC, värdekort, andras bild). Kvar: integritetsmodellen.
-2. Lägg in `who.personlighet` i Fält-fliken och kurskartan.
+2. Lägg in `who.me.andras-bild` och `who.me.stammer-skaver` i Fält-fliken och kurskartan, dölj `who.me.golden-circle`.
 3. Översätt RIASEC-markörerna och värdekorten till svenska (granskas av dig/Erik).
 4. Bygg testsidorna i MCP-servern.
-5. Bygg canvasen i FigJam med instruktionstext (utkast i `instruktioner.md`).
+5. ~~Bygg i FigJam~~ Gjort 2026-12-16 i You 2027 (Alla canvasar v3). Studentmallen och "You pilot" är inte ändrade.
 
 ## Källor
 

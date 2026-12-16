@@ -79,7 +79,7 @@ Hur pratar du om dig själv när någon lyssnar nyfiket?
 
 Momentet Who handlar om att utforska dig själv som person och kreatör och att skapa rätt förutsättningar för att få syn på tydliga insikter och en stark hypotes om vad som driver dig.
 
-**We Canvas** hjälper er att forma kulturen i gruppen som gör resan tillsammans. **Passion Canvas** hjälper dig att få syn på vad du drivs av som kreatör och del av ett team. **[NY] Personlighetscanvas** ger dig ett språk för hur du fungerar, mätt och speglat. **Me Canvas** samlar allt till din rotpassion.
+**We Canvas** hjälper er att forma kulturen i gruppen som gör resan tillsammans. **Passion Canvas** hjälper dig att få syn på vad du drivs av som kreatör och del av ett team. **Me Canvas** hjälper dig att hitta många olika perspektiv på dig själv, mätta och speglade, och samla dem i din rotpassion.
 
 ### We Canvas
 Er grupp börjar med att utforska behov och förväntningar på varandra. Det här arbetet kräver mod och tillit, och därför är första steget att forma kulturen ni vill ha.
@@ -106,22 +106,6 @@ En emotionell utvärdering av det du gjort tidigare. Här finns ett rationellt l
 2. Självskattning: Fyll i raden för varje projekt: resultatet blev, resultatet känns, jag hade rollen som, jag bidrog med, främsta förmågor, största utmaning, mest stolt över.
 3. Insikter: Läs kolumnerna uppifrån och ned. Vad får du syn på? Leta särskilt efter projekt som *blev* bra men *känns* tomma, eller tvärtom.
 
-### Personlighetscanvas [NY]
-Ett test säger inte vem du är, men det ger dig ord för hur du fungerar. Här mäter du dig på tre sätt, låter någon annan spegla dig, och skriver sedan din egen slutsats.
-
-**Utförande**
-- Fritt under kursens tre första veckor, ca 45 minuter totalt. Gör gärna testerna vid olika tillfällen.
-- Resultaten är för din självinsikt. De bedöms aldrig.
-
-**Instruktioner**
-1. Big Five: Gör testet (120 påståenden, ca 15 min). Lägg dina fem domäner som lappar, och de två fasetter som sticker ut mest uppåt och nedåt.
-2. Intressen: Gör RIASEC-testet (48 uppgifter, ca 7 min). Skriv din Holland-kod, de tre högsta bokstäverna.
-3. Värderingar: Sortera de 20 värdekorten från "måste finnas" till "spelar ingen roll". Flytta upp dina fem viktigaste.
-4. Andras bild: Be din buddy och en person utanför Berghs fylla i kortversionen om dig. Lägg det som skiljer sig mest från din egen bild.
-5. Så funkar jag: Skriv 3–5 meningar i egna ord. *Jag är som bäst när ... Jag dräneras av ... Ge mig ...*
-
-Lägg också lappar om vad som *stämmer* och vad som *skaver*. Det som skaver är ofta det mest intressanta.
-
 ### Me Canvas
 Få syn på flera och förhoppningsvis nya perspektiv på dig själv och det som gör dig till du, för att måla en bild av din framtid. Följ siffrorna eller gå på känsla. Gör inte alla moment i en sittning, sprid ut dem över kursens första veckor och låt tankarna landa.
 
@@ -133,7 +117,10 @@ Få syn på flera och förhoppningsvis nya perspektiv på dig själv och det som
 **Instruktioner**
 1. Kunskaper och styrkor: Saker du kan ta på. Kunskaper du lärt dig och är duktig på, och styrkor och förmågor du har talang för. Lista allt, inte bara sådant som har med ditt hantverk att göra.
 2. Passioner och drivkrafter: Det som gömmer sig lite djupare. Passioner och intressen du brinner för, och funderingar om vilka drivkrafter som ligger bakom dem.
-3. **[ÄNDRAD]** Personlighet och Golden Circle: Hämta din slutsats *Så funkar jag* från Personlighetscanvasen. Testa sedan Simon Sineks Golden Circle: omsätt dina tankar hittills till ditt What, How och Why.
+3. **[ÄNDRAD, ersätter Golden Circle]** Personlighet: Ett test säger inte vem du är, men det ger dig ord för hur du fungerar. Resultaten bedöms aldrig.
+   - Mätt: Gör Big Five (120 påståenden, ca 15 min), RIASEC (60 uppgifter, ca 7 min) och sortera värdekorten (ca 10 min). Lägg dina domäner och de fasetter som sticker ut mest, din Holland-kod (tre bokstäver) och dina fem viktigaste värdekort. Gör gärna testerna vid olika tillfällen.
+   - Andras bild: Be din buddy och en person utanför Berghs fylla i kortversionen om dig. Lägg det som skiljer mest från din egen bild.
+   - Stämmer och skaver: Vad känner du igen, och vad skaver? Varför tror du att det är så? Det som skaver är ofta det mest intressanta.
 4. Mera av, mindre av och bucketlist: Vad du vill göra mindre av (saker du är klar med eller som tar energi) och mera av (rutiner, saker du vill lära dig, känslor du vill känna). Skriv också en bucketlist, privat och professionellt, stort och smått, kort och lång sikt. Ser du något mönster?
 5. Rotpassion: Sätt ord på den komprimerade drivkraften som alla övningar pekar på, den röda tråd som ligger till grund för alla nyanser av din person. Kan du peka på stöd för den i minst tre spår?
 
@@ -157,7 +144,7 @@ Utforska arbetsplatser och roller du tycker är intressanta och inventera dina f
 3. Arbetsplatser: Lista alla arbetsplatser som är intressanta på något plan, gärna tio, även konstiga. Byråer, inhouse, startups och annat.
    - **[NY] 3b Roll:** Vad vill du helst göra om dagarna i ditt första jobb, och vad kallas den rollen? Vem på arbetsplatsen gör det i dag?
    - **[NY] 3c Riktning:** Vilken roll drömmer du om längre fram? Det får vara stort. Hur lång tid tror du att det tar?
-4. Förväntningar: Vad förväntar du dig av en arbetsplats? Lön, semester och pension, men också läge, storlek, ledarskap, kultur. **[NY]** Utgå gärna från dina topp 5 värdekort i Personlighetscanvasen.
+4. Förväntningar: Vad förväntar du dig av en arbetsplats? Lön, semester och pension, men också läge, storlek, ledarskap, kultur. **[NY]** Utgå gärna från dina topp 5 värdekort från Me Canvas, spår 3.
 5. Topp 3: Hitta det som känns viktigast i 1, 2 och 4, och rangordna arbetsplatserna i 3. De tre som möter dina förväntningar bäst är din Topp 3. Ettan är målet i kommande övningar.
 
 ### Portfolio Canvas
