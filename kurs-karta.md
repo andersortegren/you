@@ -1,6 +1,6 @@
 ---
 namn: You · kurskarta för LLM-intervju
-version: 0.2 (2026-12-15, ledtrådar)
+version: 0.3 (2026-12-16, brief, målroll, kurs.yaml arkiverad)
 källa_för: kursens logik (vad vi vill förstå, hur delarna hänger ihop, när bilden räcker)
 inte_källa_för: studentens svar (de bor i Google Sheet "You"), kursens fältlista (Sheet-fliken Fält)
 ---
@@ -210,8 +210,11 @@ Kopplingar skrivs som `canvas_id`. Pilen i kedjan betyder "matar in i".
 ### what.target · Target Canvas
 - **Modul:** What · **Utförande:** själv eller i grupp · **Roll i kartan:** **ger målet**
 - **Vill förstå:** En konkret hypotes om roll och arbetsplats. Nummer ett i Topp 3 blir målet i resten av kursen.
-- **Fält:** `kompetenser` (1), `kunder` (2), `arbetsplatser` (3, rangordna), `roll` (3b), `forvantningar` (4), `topp3` (5) (alla `what.target.*`)
-- **Roll (3b, nytt 2026-12-15):** vilken roll studenten vill ha, i nivå och fokus (till exempel identitet, digitalt, koncept). De flesta är juniora: målet är att *få syn på* rollen och göra valet medvetet, inte att de ska leda eller äga något. Planteras i Suckerpunch (`start.suckerpunch.roll`), väljs här, bekräftas i Kravspec. *Hur frågorna ställs är inte bestämt, Anders vill diskutera nyanserna.*
+- **Fält:** `kompetenser` (1), `kunder` (2), `arbetsplatser` (3, rangordna), `roll` (3b), `riktning` (3c), `forvantningar` (4), `topp3` (5) (alla `what.target.*`)
+- **Roll och riktning (3b–3c, beslutat 2026-12-16):** De flesta är juniora. Målet är att de ska *få syn på* vad de vill göra och välja medvetet, och samtidigt väcka en aspiration. Fråga om vardagen först och titeln sist. Planteras i Suckerpunch (`start.suckerpunch.roll`), väljs här, bekräftas i briefen.
+  - `roll` (3b), roll i första jobbet: "Vad vill du helst göra om dagarna i ditt första jobb, och vad kallas den rollen?" Följdfrågor: "Vem på arbetsplatsen gör det i dag? Vad vill du lära dig av den personen?" · "I början skrev du X (Suckerpunch). Är det samma roll nu?"
+  - `riktning` (3c), aspirationen, utan fast tidshorisont: "Vilken roll drömmer du om längre fram? Det får vara stort." Fråga sedan *när* (två, fem, tio år). Om svaret blir försiktigt: "Om inget kunde gå fel, vad skulle du göra då?"
+  - **Gapet** mellan `roll` och `riktning` är inget eget fält. Ta upp det i samtalet: "Vad behöver hända mellan första jobbet och dit? Vad kan du börja med redan nu?" Två år är ett bra mellansteg att prata om, men inget tak. Det som kommer fram matar briefens `lucka` och `bevisa`, gärna som ledtrådar.
 - **Ingångar:** "Vilka av dina kunskaper från Me vill du faktiskt använda varje dag?" · "Vilka kunder vill du jobba för, och vilka inte?" · "Lista arbetsplatser, gärna tio, även konstiga."
 - **Fördjupa:** Jämför med Suckerpunch: "I början ville du till X." Pressa fram en etta: "Om bara en svarade ja?"
 - **Behöver:** who.me (minst mellan) · **Matar:** what.portfolio (mål), how.relation (mål), projekt.brief (mål)
@@ -273,16 +276,11 @@ Kopplingar skrivs som `canvas_id`. Pilen i kedjan betyder "matar in i".
 
 ### projekt.brief · Kreativ brief  ← SLUTPUNKT VT27
 - **Modul:** Projekt · **Status:** förslag infört 2026-12-15 (Kravspec), 14 fält
-- **Fält:** rad 1 Underlag `drivkrafter`, `arbetsplats`, `roll`, `forvantningar`, `lucka` (hämta från Svar, låt studenten bekräfta) · rad 2 Kravspec `bevisa`, `ge-mig`, `mottagare`, `ramar`, `leverans` (föreslå som ledtrådar utifrån rad 1, studenten bekräftar eller skriver om) · rad 3 Överlämning `lyckat`, `hjalp`, `en-mening`, `ide` (studentens egna ord) (alla `projekt.brief.*`)
+- **Fält:** rad 1 Underlag `vem`, `arbetsplats`, `roll`, `forvantningar`, `lucka` (hämta från Svar, låt studenten bekräfta) · rad 2 Kravspec `bevisa`, `ge-mig`, `mottagare`, `ramar`, `leverans` (föreslå som ledtrådar utifrån rad 1, studenten bekräftar eller skriver om) · rad 3 Överlämning `lyckat`, `hjalp`, `en-mening`, `ide` (studentens egna ord) (alla `projekt.brief.*`)
 - **Vill förstå:** Ett uppdrag där kunden är studenten själv, så tydligt att Ville kan hjälpa till utan att ha gått kursen.
-- **Formulär (förslag 2026-12-15):** sidan "Kravspec · förslag" i FigJam You 2027. Tre rader: Underlag (drivkrafter, arbetsplats, roll, förväntningar, lucka, hämtas från Sheet och bekräftas), Kravspec (bevisa, ge-mig, mottagare, ramar, leverans, föreslås som ledtrådar), Överlämning (lyckat, hjälp, en mening till Ville, första idé). Fälten är ännu inte inlagda i Sheet.
-- **Äldre förslag på innehåll:**
-  1. Vem jag är (från how.relation.pitch och who.me.rotpassion)
-  2. Vart jag ska (what.target.topp3, etta)
-  3. Vad som saknas (what.portfolio.saknas)
-  4. Projektet och vad det ska bevisa (projekt.project.projekt)
-  5. Vad jag behöver hjälp med av Ville
-  6. Hur jag vet att det lyckats
+- **Formulär (förslag 2026-12-15):** sidan "Kravspec · förslag" i FigJam You 2027. Tre rader: Underlag (vem, arbetsplats, roll, förväntningar, lucka, hämtas från Sheet och bekräftas), Kravspec (bevisa, ge-mig, mottagare, ramar, leverans, föreslås som ledtrådar), Överlämning (lyckat, hjälp, en mening till Ville, första idé). Fälten är ännu inte inlagda i Sheet.
+- **Underlag, var det hämtas:** `vem` = who.me.rotpassion i första hand, who.me.drivkrafter som reserv om rotpassionen saknas (säg då att den är tunn) · `arbetsplats` = what.target.topp3 (etta) · `roll` = what.target.roll, gärna med what.target.riktning som horisont · `forvantningar` = what.target.forvantningar · `lucka` = what.portfolio.saknas plus det som kom fram om gapet mellan roll och riktning.
+- **Beslut 2026-12-16:** Kravspec är briefen. Den äldre sexpunktslistan är struken, allt i den täcks av fälten ovan (vem jag är → `vem`, vart jag ska → `arbetsplats` + `roll`, vad som saknas → `lucka`, projektet → `bevisa` + `ide`, hjälp av Ville → `hjalp`, lyckat → `lyckat`).
 - **Ingångar:** "Om Ville bara läste en mening, vilken?" · "Vad skulle du be en mentor om?"
 - **Behöver:** hela kedjan, minst *mellan* i who.me, what.target, what.portfolio och how.relation
 - **Mättnad:** hög = varje punkt i briefen pekar tillbaka på ett svar i Sheet.
@@ -312,6 +310,8 @@ Intervjua inte aktivt där. Hjälp till om studenten ber om det.
 | what.portfolio | how.relation | nycklar |
 | what.portfolio | projekt.project | luckan |
 | how.relation | how.digital | berättelsen |
+| who.me | projekt.brief | rotpassion till `vem` |
+| what.target | projekt.brief | arbetsplats, roll, förväntningar, gapet till riktning |
 | how.relation | projekt.brief | vem jag är |
 | projekt.project | projekt.brief | projektet |
 
@@ -320,6 +320,5 @@ Intervjua inte aktivt där. Hjälp till om studenten ber om det.
 ## 8. Öppet
 
 - Mättnadsflik i Sheet (förslag i avsnitt 5) eller räkna fram varje gång.
-- Briefens innehåll (avsnitt 6, projekt.brief).
 - Skrivrätt för andra LLM:er än Claude. På sikt en egen MCP-server som läser kartan och skriver i Sheet.
-- Kartan har Me Canvas enligt Sheet (styrkor, drivkrafter, personlighet, bucketlist). `kurs.yaml` har den äldre uppdelningen och bör uppdateras.
+- Nya fält som ska in i Sheetens Fält-flik: `what.target.roll`, `what.target.riktning` och briefens 14 fält (`projekt.brief.*`, med `vem` i stället för `drivkrafter`).

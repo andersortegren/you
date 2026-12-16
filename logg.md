@@ -48,3 +48,10 @@ Filer: you-kurs/kurs-karta.md (v0.1), FigJam GBBkv352Y3xHFTQ0aT1RWn sida "Kurska
 Beslut: MD är källan för logiken, FigJam-sidan är en genererad vy. Sheet vinner alltid för studentdata.
 Öppet: Mättnad-flik i Sheet? Briefens innehåll. kurs.yaml har äldre Me Canvas-fält än Sheet.
 Nästa: Anders läser kartan och testar en intervju mot Alex Exempel.
+
+## 2026-12-16 10:40 · Claude (Anders konto) · Stänga öppna innehållsfrågor
+Ändrat: Briefens sexpunktslista struken, Kravspec är briefen. Fältet `projekt.brief.drivkrafter` heter nu `vem` och hämtar rotpassionen först, drivkrafter som reserv. Målroll i Target: `roll` (första jobbet, vardagen först) och nytt fält `riktning` (aspiration utan fast horisont); gapet tas i samtalet och matar briefens lucka och bevisa. kurs.yaml och seed.py flyttade till arkiv/.
+Filer: kurs-karta.md v0.3, README.md, arkiv/.
+Beslut: Sheet (Fält-fliken) är kursens struktur, kurs-karta.md dess logik. Ingen yaml underhålls.
+Öppet: Lägga in what.target.roll, what.target.riktning och briefens 14 fält i Sheetens Fält-flik.
+Nästa: Intervjutestet (Suckerpunch, Intervju i tretal).
