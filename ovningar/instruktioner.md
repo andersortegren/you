@@ -1,6 +1,6 @@
 ---
 namn: You · övningsinstruktioner VT27
-version: 0.1 (2026-12-16, utkast)
+version: 0.2 (2026-12-16, testsida och Andras bild via länk; texterna ligger nu i FigJam ovanför varje canvas)
 källa_för: texten bredvid varje canvas i FigJam (ingress, Utförande, Instruktioner)
 bygger_på: instruktionerna i Miro "You™ 2026", uppdaterade mot kurs-karta.md v0.3
 ---
@@ -118,9 +118,9 @@ Få syn på flera och förhoppningsvis nya perspektiv på dig själv och det som
 1. Kunskaper och styrkor: Saker du kan ta på. Kunskaper du lärt dig och är duktig på, och styrkor och förmågor du har talang för. Lista allt, inte bara sådant som har med ditt hantverk att göra.
 2. Passioner och drivkrafter: Det som gömmer sig lite djupare. Passioner och intressen du brinner för, och funderingar om vilka drivkrafter som ligger bakom dem.
 3. **[ÄNDRAD, ersätter Golden Circle]** Personlighet: Ett test säger inte vem du är, men det ger dig ord för hur du fungerar. Resultaten bedöms aldrig.
-   - Mätt: Gör Big Five (120 påståenden, ca 15 min), RIASEC (60 uppgifter, ca 7 min) och sortera värdekorten (ca 10 min). Lägg dina domäner och de fasetter som sticker ut mest, din Holland-kod (tre bokstäver) och dina fem viktigaste värdekort. Gör gärna testerna vid olika tillfällen.
-   - Andras bild: Välj två personer som har sett dig arbeta: din buddy och en person utanför Berghs (en kollega, chef, vän eller förälder). Skicka meddelandet nedan. De svarar på 20 korta påståenden om dig (ca 5 min) och tre öppna frågor. Lägg det som skiljer mest från din egen bild, och det som båda säger.
-     > *Hej! I en kurs på Berghs ska jag ta reda på hur andra ser mig. Det tar ungefär 5 minuter. Var ärlig, det hjälper mig mer än att vara snäll, och det bedöms inte. 1) Svara på påståendena om hur jag brukar vara, inte hur jag borde vara. 2) Berätta om ett tillfälle när jag var som bäst. Vad gjorde jag? 3) Vad kan man alltid räkna med mig för? 4) Vad borde jag göra mer av, eller mindre av?*
+   - Mätt: Öppna din testsida (länken finns under Mina länkar i din FigJam) och gör Big Five (120 påståenden, ca 15 min), RIASEC (60 uppgifter, ca 7 min) och värdekorten (ca 10 min). Resultaten sparas i databasen. Lägg dina domäner och de fasetter som sticker ut mest, din Holland-kod (tre bokstäver) och dina viktigaste värden. Gör gärna testerna vid olika tillfällen.
+   - Andras bild: Välj två personer som har sett dig arbeta: din buddy och en person utanför Berghs (en kollega, chef, vän eller förälder). Skicka din Andras bild-länk (under Mina länkar) med meddelandet nedan. De svarar på 20 korta påståenden om dig och tre öppna frågor (ca 5 min). Lägg det som skiljer mest från din egen bild, och det som båda säger.
+     > *Hej! I en kurs på Berghs ska jag ta reda på hur andra ser mig. Det tar ungefär 5 minuter. Var ärlig, det hjälper mig mer än att vara snäll, och det bedöms inte: [länk]*
    - Stämmer och skaver: Vad känner du igen, och vad skaver? Varför tror du att det är så? Det som skaver är ofta det mest intressanta.
 4. Mera av, mindre av och bucketlist: Vad du vill göra mindre av (saker du är klar med eller som tar energi) och mera av (rutiner, saker du vill lära dig, känslor du vill känna). Skriv också en bucketlist, privat och professionellt, stort och smått, kort och lång sikt. Ser du något mönster?
 5. Rotpassion: Sätt ord på den komprimerade drivkraften som alla övningar pekar på, den röda tråd som ligger till grund för alla nyanser av din person. Kan du peka på stöd för den i minst tre spår?
