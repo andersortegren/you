@@ -13,24 +13,27 @@ Figma Education. Bocka av när du är klar.
 
 - [ ] Öppna [kursens FigJam-mall](https://www.figma.com/board/Y6boUJFeCkToHkfPQhsYGe) och välj **Duplicate** (Duplicera).
   Kopian hamnar bland dina filer. Kontrollera att den ligger i ditt Education-team.
-- [ ] Kopiera länken till din kopia. Claude frågar efter den första gången.
+- [ ] Kopiera länken till din kopia.
 
 ## 3. Claude
 
 - [ ] Skapa ett konto på claude.ai om du inte har ett. Gratiskontot räcker för att börja.
-- [ ] Gå till Inställningar, **Connectors**, och koppla **Figma** och **Google Drive**. Logga in när du blir ombedd.
-- [ ] Skapa ett projekt som heter **You**.
-- [ ] Öppna [mappen med instruktioner](https://drive.google.com/drive/folders/1T_wCSYZjKI_zQRLqV9s5a3cwQJ4meBxK), öppna filen med ditt namn,
-  kopiera all text och klistra in den som projektets instruktion.
+- [ ] Gå till Inställningar, **Connectors**, och koppla **Figma**. Logga in när du blir ombedd.
+- [ ] I samma vy: **Lägg till anpassad connector**, döp den till **You** och klistra in din personliga
+  länk från läraren. Dela inte den länken, den ger åtkomst till dina svar.
+- [ ] Skapa ett projekt som heter **You**. Klistra in [projektinstruktionen](https://docs.google.com/document/d/1y0BJorRtybbWAvu60UkBUVS3Sv4Dhp2C7CtLP9c-AIc/edit) som
+  projektets instruktion och klistra in länken till din FigJam där det står.
 
 ## 4. Starta
 
-- [ ] Starta en ny chatt i projektet och skriv **Starta You**. Klistra in länken till din FigJam när Claude frågar.
+- [ ] Starta en ny chatt i projektet och skriv **Starta You**.
 
-Claude läser kursens databas, säger var du står och föreslår var ni börjar. Du kan också skriva på
-lapparna i FigJam för hand och sedan be Claude att **läsa in mina lappar**. Skriv **paus** när du
-vill sluta för dagen.
+Första gången lägger Claude en sektion **Mina länkar** överst i din FigJam. Där finns testsidan för
+Me Canvas och länken du skickar till andra för **Andras bild**. Testerna gör du via den länken.
 
-Databasen är gemensam för klassen, så alla kan se allas svar. Din FigJam är din egen.
+Claude läser dina svar, säger var du står och föreslår var ni börjar. Du kan också skriva på lapparna
+i FigJam för hand och sedan be Claude att **läsa in mina lappar**. Skriv **paus** när du vill sluta för dagen.
+
+Läraren kan se allas svar. Din FigJam är din egen.
 
 Fungerar inte Claude? Kursen går att göra helt för hand i FigJam. Claude kan läsa in lapparna senare.
