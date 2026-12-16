@@ -1,0 +1,35 @@
+name: Deploy MCP-server
+
+on:
+  push:
+    branches: [main]
+    paths: ["mcp/**", "kurs-karta.md", ".github/workflows/mcp-deploy.yml"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          workingDirectory: mcp
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          secrets: |
+            GOOGLE_SA_EMAIL
+            GOOGLE_SA_KEY
+            LINK_SECRET
+        env:
+          GOOGLE_SA_EMAIL: ${{ secrets.GOOGLE_SA_EMAIL }}
+          GOOGLE_SA_KEY: ${{ secrets.GOOGLE_SA_KEY }}
+          LINK_SECRET: ${{ secrets.LINK_SECRET }}
