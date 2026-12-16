@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "you-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // kurs-karta.md byggs in som text vid varje deploy
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "vars": {
+    // Google Sheet "You · databas"
+    "SHEET_ID": "1i38zBGgWKUARA_L5qwuVOjs4qm4UEfmUgk0MvJw39H4"
+  }
+  // Hemligheter (sätts med `wrangler secret put` eller i GitHub Actions):
+  // GOOGLE_SA_EMAIL, GOOGLE_SA_KEY, LINK_SECRET
+}

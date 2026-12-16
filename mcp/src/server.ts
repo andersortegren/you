@@ -1,0 +1,276 @@
+// MCP-servern för en student: läsa kurskartan, läsa och lägga till svar och ledtrådar.
+
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+import { avsnitt, nodIds } from "./karta.ts";
+import type { Db, Row } from "./sheets.ts";
+
+export const INSTRUKTIONER = `You · kursens intervjuare.
+Du intervjuar en student i kursen You (Berghs) och hjälper hen formulera sin egen kreativa brief.
+1. Börja varje samtal med las_karta (avsnitt "grund") och las_svar. Fråga aldrig om sådant som redan står i svaren.
+2. Läs nodens avsnitt i kartan (las_karta med canvas_id) innan du går in i en ny del.
+3. Databasen vinner alltid över ditt minne och samtalet. Lyft avvikelser, skriv aldrig över tyst.
+4. Skriv med studentens egna ord, en tanke per svar, med skriv_svar. Bekräfta tolkningar innan du skriver dem.
+5. Fånga ledtrådar till senare delar med foresla_ledtrad, och avgör dem med uppdatera_ledtrad.
+6. Studentens personliga länkar (testsidan för Me Canvas spår 3 och Andras bild) får du med mina_lankar.
+   I första samtalet: lägg dem i studentens FigJam som en sektion "Mina länkar" om du når tavlan, annars ge dem i chatten.
+Studentens data nås bara via verktygen. Sheet-id:n som nämns i kartan gäller inte här.
+Säg "databasen" till studenten, inte Sheet eller fliknamn.`;
+
+const SVAR = "Svar";
+const LEDTRADAR = "Ledtrådar";
+
+export function stamp(d = new Date()): string {
+  // "2026-12-16 15:22", svensk tid
+  return d
+    .toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", hour12: false })
+    .slice(0, 16);
+}
+
+export function nextId(rows: Row[], col: string, prefix: string): (n?: number) => string {
+  const re = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\d+)$`);
+  let max = 0;
+  for (const r of rows) {
+    const m = re.exec(r[col] ?? "");
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return () => `${prefix}${String(++max).padStart(4, "0")}`;
+}
+
+const json = (data: unknown) => ({
+  content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }],
+});
+const fel = (msg: string) => ({ content: [{ type: "text" as const, text: msg }], isError: true });
+
+function urval(r: Row, cols: string[]): Record<string, string> {
+  const o: Record<string, string> = {};
+  for (const c of cols) if (r[c]) o[c] = r[c];
+  return o;
+}
+
+export function byggServer(opts: {
+  studentId: string;
+  karta: string;
+  db: Db;
+  lankar?: () => Promise<{ test: string; andra: string }>;
+}): McpServer {
+  const { studentId, karta, db, lankar } = opts;
+  const server = new McpServer(
+    { name: "you-kurs", version: "0.1.0" },
+    { instructions: INSTRUKTIONER },
+  );
+
+  const las = { readOnlyHint: true, openWorldHint: false };
+  const skriv = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
+
+  async function faltIds(): Promise<Set<string>> {
+    return new Set((await db.read("Fält")).map((r) => r["fält_id"]).filter(Boolean));
+  }
+
+  server.registerTool(
+    "las_karta",
+    {
+      title: "Läs kurskartan",
+      description:
+        'Kursens logik för intervjun. avsnitt: "grund" (roll, mål, regler, navigering, mättnad; läs alltid först), ' +
+        '"kopplingar", ett canvas_id (t.ex. "who.me") eller "allt".',
+      inputSchema: { avsnitt: z.string().optional().describe('Standard "grund"') },
+      annotations: las,
+    },
+    async ({ avsnitt: val }) => {
+      const text = avsnitt(karta, val ?? "grund");
+      if (text === null) {
+        return fel(`Hittar inget avsnitt "${val}". Giltiga: grund, kopplingar, allt, ${nodIds(karta).join(", ")}`);
+      }
+      return { content: [{ type: "text", text }] };
+    },
+  );
+
+  server.registerTool(
+    "las_falt",
+    {
+      title: "Läs kursens fält",
+      description:
+        "Alla fält (fält_id, namn, fråga) från databasen, som är facit för vilka fält som finns. Filtrera med canvas_id.",
+      inputSchema: { canvas_id: z.string().optional() },
+      annotations: las,
+    },
+    async ({ canvas_id }) => {
+      const rows = await db.read("Fält");
+      const out = rows
+        .filter((r) => r["fält_id"] && (!canvas_id || r["canvas_id"] === canvas_id))
+        .map((r) => urval(r, ["fält_id", "canvas_id", "Nr", "Namn", "Fråga"]));
+      return json(out);
+    },
+  );
+
+  server.registerTool(
+    "las_svar",
+    {
+      title: "Läs studentens svar",
+      description:
+        "Studentens svar och ledtrådar i databasen, plus antal svar per canvas. Läs alltid innan du frågar. " +
+        "Filtrera med prefix på fält_id, t.ex. \"who.me\".",
+      inputSchema: { falt_prefix: z.string().optional() },
+      annotations: las,
+    },
+    async ({ falt_prefix }) => {
+      const [svar, ledtradar] = await Promise.all([db.read(SVAR), db.read(LEDTRADAR)]);
+      const p = falt_prefix ?? "";
+      const mina = svar.filter((r) => r["student_id"] === studentId && r["fält_id"].startsWith(p));
+      const per: Record<string, number> = {};
+      for (const r of svar.filter((r) => r["student_id"] === studentId)) {
+        const c = r["fält_id"].split(".").slice(0, 2).join(".");
+        per[c] = (per[c] ?? 0) + 1;
+      }
+      return json({
+        student_id: studentId,
+        antal_per_canvas: per,
+        svar: mina.map((r) => urval(r, ["svar_id", "fält_id", "Text", "Källa", "Skapad", "Ändrad"])),
+        ledtradar: ledtradar
+          .filter((r) => r["student_id"] === studentId && r["till_fält_id"].startsWith(p))
+          .map((r) =>
+            urval(r, ["ledtråd_id", "från_svar_id", "till_fält_id", "Text", "Status", "Blev_svar_id", "Källa"]),
+          ),
+      });
+    },
+  );
+
+  server.registerTool(
+    "skriv_svar",
+    {
+      title: "Lägg till svar",
+      description:
+        "Lägger till ett eller flera svar i ett fält, ett per rad, med studentens egna ord. Skriver aldrig över. " +
+        "Bekräfta med studenten först om det är din tolkning.",
+      inputSchema: {
+        falt_id: z.string().describe("Fältets fält_id, t.ex. who.me.styrkor"),
+        texter: z.array(z.string().min(1)).min(1).max(20).describe("En tanke per text"),
+        kalla: z.string().describe("Din tjänst, t.ex. claude eller chatgpt"),
+      },
+      annotations: skriv,
+    },
+    async ({ falt_id, texter, kalla }) => {
+      if (!(await faltIds()).has(falt_id)) return fel(`Fältet ${falt_id} finns inte. Kolla las_falt.`);
+      const svar = await db.read(SVAR);
+      const ny = nextId(svar, "svar_id", `${studentId}-`);
+      const nu = stamp();
+      const skapade: string[] = [];
+      for (const text of texter) {
+        const id = ny();
+        await db.append(SVAR, {
+          svar_id: id,
+          student_id: studentId,
+          "fält_id": falt_id,
+          Text: text.trim(),
+          "Källa": kalla.toLowerCase(),
+          Skapad: nu,
+          "Ändrad": nu,
+        });
+        skapade.push(id);
+      }
+      return json({ skapade, falt_id });
+    },
+  );
+
+  server.registerTool(
+    "foresla_ledtrad",
+    {
+      title: "Föreslå ledtråd",
+      description:
+        "Sparar en iakttagelse som pekar mot ett senare fält, med status förslag. Fråga inte om den nu, följ samtalet.",
+      inputSchema: {
+        till_falt_id: z.string(),
+        text: z.string().min(1),
+        fran_svar_id: z.string().optional().describe("Svaret ledtråden kommer från, om något"),
+        kalla: z.string(),
+      },
+      annotations: skriv,
+    },
+    async ({ till_falt_id, text, fran_svar_id, kalla }) => {
+      if (!(await faltIds()).has(till_falt_id)) return fel(`Fältet ${till_falt_id} finns inte. Kolla las_falt.`);
+      const rows = await db.read(LEDTRADAR);
+      const id = nextId(rows, "ledtråd_id", `${studentId}-L`)();
+      const nu = stamp();
+      await db.append(LEDTRADAR, {
+        "ledtråd_id": id,
+        student_id: studentId,
+        "från_svar_id": fran_svar_id ?? "",
+        "till_fält_id": till_falt_id,
+        Text: text.trim(),
+        Status: "förslag",
+        "Källa": kalla.toLowerCase(),
+        Skapad: nu,
+        "Ändrad": nu,
+      });
+      return json({ skapad: id });
+    },
+  );
+
+  server.registerTool(
+    "uppdatera_ledtrad",
+    {
+      title: "Avgör ledtråd",
+      description:
+        "Sätter status på en av studentens ledtrådar: bekräftad (skriv först svaret med skriv_svar och ange blev_svar_id) eller avfärdad. Inget raderas.",
+      inputSchema: {
+        ledtrad_id: z.string(),
+        status: z.enum(["bekräftad", "avfärdad"]),
+        blev_svar_id: z.string().optional(),
+      },
+      annotations: { ...skriv, idempotentHint: true },
+    },
+    async ({ ledtrad_id, status, blev_svar_id }) => {
+      const rows = await db.read(LEDTRADAR);
+      const r = rows.find((r) => r["ledtråd_id"] === ledtrad_id && r["student_id"] === studentId);
+      if (!r) return fel(`Hittar ingen ledtråd ${ledtrad_id} för den här studenten.`);
+      const values: Record<string, string> = { Status: status, "Ändrad": stamp() };
+      if (blev_svar_id) values["Blev_svar_id"] = blev_svar_id;
+      await db.update(LEDTRADAR, Number(r._rad), values);
+      return json({ ledtrad_id, status });
+    },
+  );
+
+  if (lankar) {
+    server.registerTool(
+      "mina_lankar",
+      {
+        title: "Studentens länkar",
+        description:
+          "Studentens personliga länkar: testsidan (Big Five, RIASEC, värdekort för Me Canvas spår 3) och Andras bild " +
+          "(skickas till buddyn och en person utanför Berghs). Resultaten skrivs direkt till databasen.",
+        inputSchema: {},
+        annotations: las,
+      },
+      async () => {
+        const l = await lankar();
+        return json({
+          testsida: l.test,
+          andras_bild: l.andra,
+          meddelande_till_andra:
+            "Hej! I en kurs på Berghs ska jag ta reda på hur andra ser mig. Det tar ungefär 5 minuter. " +
+            "Var ärlig, det hjälper mig mer än att vara snäll, och det bedöms inte. " + l.andra,
+          figjam: 'Lägg länkarna i en sektion "Mina länkar" i studentens FigJam, bredvid starten.',
+        });
+      },
+    );
+  }
+
+  server.registerPrompt(
+    "intervju",
+    { title: "Fortsätt intervjun", description: "Läser kartan och dina svar och fortsätter där ni slutade." },
+    () => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: "Läs kurskartan (grund) och mina svar i databasen. Säg kort var jag står och ställ sedan en fråga i taget.",
+          },
+        },
+      ],
+    }),
+  );
+
+  return server;
+}

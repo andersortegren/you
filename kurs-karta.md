@@ -1,6 +1,6 @@
 ---
 namn: You · kurskarta för LLM-intervju
-version: 0.3 (2026-12-16, brief, målroll, kurs.yaml arkiverad)
+version: 0.4 (2026-12-16, spår 3 personlighet med testsida, Golden Circle borttagen)
 källa_för: kursens logik (vad vi vill förstå, hur delarna hänger ihop, när bilden räcker)
 inte_källa_för: studentens svar (de bor i studentens egen databas, ett Google Sheet), kursens fältlista (Sheet-fliken Fält)
 ---
@@ -197,12 +197,13 @@ Kopplingar skrivs som `canvas_id`. Pilen i kedjan betyder "matar in i".
 - **Fält (fyra spår + mitten):**
   - Spår 1: `who.me.kunskaper` (vad jag lärt mig) och `who.me.styrkor` (talang, varför jag är bra på det).
   - Spår 2: `who.me.passioner` (vad jag gillar) och `who.me.drivkrafter` (vad som ger mening).
-  - Spår 3: `who.me.personlighet` (Big Five 0–120, RIASEC 0–100) och `who.me.golden-circle` (why, how, what).
+  - Spår 3, personlighet (beslutat 2026-12-16, ersätter Golden Circle): vad = `who.me.personlighet` (*Mätt*: Big Five, RIASEC, värdekort, skrivs av testsidan med Källa `test`) och `who.me.andras-bild` (buddyn och en person utanför Berghs, skrivs av sidan Andras bild med Källa `andra`); varför = `who.me.stammer-skaver` (vad studenten känner igen och vad som skaver, och varför). `who.me.golden-circle` finns kvar för gamla svar men används inte.
   - Spår 4: `who.me.mera-mindre` och `who.me.bucketlist`.
   - Mitten: `who.me.rotpassion`, den röda tråden.
-- **Ingångar:** Fråga studenten vilket spår som känns lättast och börja där. "Vad kan du som andra i klassen frågar dig om?" · "När glömmer du tiden?" · "Har du gjort Big Five och RIASEC? Vad förvånade dig?"
+- **Ingångar:** Fråga studenten vilket spår som känns lättast och börja där. "Vad kan du som andra i klassen frågar dig om?" · "När glömmer du tiden?" · "Har du gjort testerna? Vad förvånade dig?"
 - **Fördjupa:** Gå från yttre till inre: från *vad* till *varför*. "Du är bra på typografi. Vad är det i typografi som du tycker om?" Bjud in andra: "Vad skulle din buddy skriva här?"
-- **Rotpassionen:** Föreslå aldrig en rotpassion för tidigt. När alla fyra spår är minst *mellan*, be studenten läsa allt och säga vad som går igen. Erbjud därefter högst två egna hypoteser, märkta som dina.
+- **Spår 3 i praktiken:** Ge studenten testlänken (`mina_lankar`) och be hen göra testerna vid olika tillfällen, inte i samtalet. Ställ aldrig testfrågorna i chatten. När resultaten finns: fråga först vad studenten *tror* att de visar, sedan vad som stämmer och vad som skaver, och be om ett exempel ur ett projekt (Passion Canvas, Journeymap). Inga typer och inga diagnoser, prata om tendenser. Säg *stresskänslighet*, inte neuroticism. Fasetterna och de öppna svaren från andra är ofta mest givande. Holland-koden: nästan alla på Berghs får K högst, prata om bokstav två och tre. Värdekorten matar `what.target.forvantningar`, skriv gärna en ledtråd dit.
+- **Rotpassionen:** Föreslå aldrig en rotpassion för tidigt. När alla fyra spår är minst *mellan*, be studenten läsa allt och säga vad som går igen. Erbjud därefter högst två egna hypoteser, märkta som dina. Frågan "varför gör du det du gör?" (det som tidigare var Golden Circle) är en bra ingång hit.
 - **Behöver:** gärna who.passion och start.intervju · **Matar:** what.target (kompetenser, förväntningar), how.relation (pitch), projekt.brief
 - **Mättnad:** låg = ett eller två spår påbörjade · mellan = alla spår har svar men rotpassionen saknas eller är generisk · hög = rotpassion i egna ord som studenten kan peka ut stöd för i minst tre spår.
 
@@ -302,7 +303,7 @@ Intervjua inte aktivt där. Hjälp till om studenten ber om det.
 | start.suckerpunch | what.target, how.relation | nollmätning att jämföra med |
 | who.passion | who.me | mönster i projekten |
 | who.passion | what.portfolio | projektlistan |
-| who.me | what.target | kompetenser och förväntningar |
+| who.me | what.target | kompetenser och förväntningar (värdekorten i spår 3) |
 | who.me | how.relation | rotpassion till pitch |
 | who.me | projekt.project | egenskaper att visa |
 | what.target | what.portfolio | målet (etta) |
