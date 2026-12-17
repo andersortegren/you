@@ -70,6 +70,13 @@ export function byggServer(opts: {
     return new Set((await db.read("Fält")).map((r) => r["fält_id"]).filter(Boolean));
   }
 
+  // Ett svar_id måste finnas bland studentens egna svar. Annars gissar modellen id (så blev pilot-L0001 fel).
+  async function egetSvar(id: string): Promise<Row | undefined> {
+    return (await db.read(SVAR)).find((r) => r["svar_id"] === id && r["student_id"] === studentId);
+  }
+  const okantSvar = (id: string) =>
+    fel(`Svaret ${id} finns inte bland studentens svar. Skriv svaret först med skriv_svar och använd id:t du får tillbaka.`);
+
   server.registerTool(
     "las_karta",
     {
@@ -185,13 +192,18 @@ export function byggServer(opts: {
       inputSchema: {
         till_falt_id: z.string(),
         text: z.string().min(1),
-        fran_svar_id: z.string().optional().describe("Svaret ledtråden kommer från, om något"),
+        fran_svar_id: z
+          .string()
+          .optional()
+          .describe("Svaret ledtråden kommer från, om något: ett id som skriv_svar har returnerat. Gissa aldrig."),
         kalla: z.string(),
       },
       annotations: skriv,
     },
     async ({ till_falt_id, text, fran_svar_id, kalla }) => {
       if (!(await faltIds()).has(till_falt_id)) return fel(`Fältet ${till_falt_id} finns inte. Kolla las_falt.`);
+      const fran = fran_svar_id ? await egetSvar(fran_svar_id) : undefined;
+      if (fran_svar_id && !fran) return okantSvar(fran_svar_id);
       const rows = await db.read(LEDTRADAR);
       const id = nextId(rows, "ledtråd_id", `${studentId}-L`)();
       const nu = stamp();
@@ -206,7 +218,8 @@ export function byggServer(opts: {
         Skapad: nu,
         "Ändrad": nu,
       });
-      return json({ skapad: id });
+      // Texten på källsvaret skickas tillbaka så att modellen ser om kopplingen stämmer.
+      return json({ skapad: id, fran_svar_id: fran_svar_id ?? "", fran_text: fran?.Text ?? "" });
     },
   );
 
@@ -227,6 +240,7 @@ export function byggServer(opts: {
       const rows = await db.read(LEDTRADAR);
       const r = rows.find((r) => r["ledtråd_id"] === ledtrad_id && r["student_id"] === studentId);
       if (!r) return fel(`Hittar ingen ledtråd ${ledtrad_id} för den här studenten.`);
+      if (blev_svar_id && !(await egetSvar(blev_svar_id))) return okantSvar(blev_svar_id);
       const values: Record<string, string> = { Status: status, "Ändrad": stamp() };
       if (blev_svar_id) values["Blev_svar_id"] = blev_svar_id;
       await db.update(LEDTRADAR, Number(r._rad), values);

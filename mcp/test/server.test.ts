@@ -81,11 +81,20 @@ test("skriva och läsa, bara egna rader", async () => {
   assert.equal(fel.isError, true);
   const l = JSON.parse(txt(await c.callTool({ name: "foresla_ledtrad", arguments: { till_falt_id: "what.target.roll", text: "Vill leda", fran_svar_id: "pilot-0001", kalla: "claude" } })));
   assert.equal(l.skapad, "pilot-L0001");
+  assert.equal(l.fran_text, "Förklarar saker");
+  // Id som inte finns, eller som är en annan students, stoppas.
+  for (const id of ["pilot-0009", "annan-0001"]) {
+    const g = await c.callTool({ name: "foresla_ledtrad", arguments: { till_falt_id: "what.target.roll", text: "x", fran_svar_id: id, kalla: "claude" } });
+    assert.equal(g.isError, true, id);
+  }
+  const g2 = await c.callTool({ name: "uppdatera_ledtrad", arguments: { ledtrad_id: "pilot-L0001", status: "bekräftad", blev_svar_id: "pilot-0003" } });
+  assert.equal(g2.isError, true);
+  await c.callTool({ name: "skriv_svar", arguments: { falt_id: "what.target.roll", texter: ["Leda team"], kalla: "claude" } });
   await c.callTool({ name: "uppdatera_ledtrad", arguments: { ledtrad_id: "pilot-L0001", status: "bekräftad", blev_svar_id: "pilot-0003" } });
   const s = JSON.parse(txt(await c.callTool({ name: "las_svar", arguments: {} })));
-  assert.equal(s.svar.length, 2);
+  assert.equal(s.svar.length, 3);
   assert.equal(s.svar[0]["Källa"], "chatgpt");
-  assert.deepEqual(s.antal_per_canvas, { "who.me": 2 });
+  assert.deepEqual(s.antal_per_canvas, { "who.me": 2, "what.target": 1 });
   assert.equal(s.ledtradar[0].Status, "bekräftad");
   assert.ok(!JSON.stringify(s).includes("Hemligt"));
 });

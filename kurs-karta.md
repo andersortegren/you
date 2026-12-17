@@ -2,7 +2,7 @@
 namn: You · kurskarta för LLM-intervju
 version: 0.4.2 (FigJam-regel 8 med svar_id; 2026-12-16, spår 3 personlighet med testsida, Golden Circle borttagen, Intervju i peer groups)
 källa_för: kursens logik (vad vi vill förstå, hur delarna hänger ihop, när bilden räcker)
-inte_källa_för: studentens svar (de bor i Google Sheet "You"), kursens fältlista (Sheet-fliken Fält)
+inte_källa_för: studentens svar och kursens fältlista (båda i databasen "You · databas", ett Google Sheet)
 ---
 
 # You · kurskarta
@@ -57,7 +57,9 @@ fråga dig: *vilken länk är svagast just nu?*
 
 ## 3. Data: läs först, Sheet vinner alltid
 
-Studentens svar bor i Google Sheet **"You"** (`1l409RFUxKovyHe--to3XPcw-p9ESs8y5V_vfKNEpqGQ`).
+Studentens svar bor i kursens gemensamma databas, Google Sheet **"You · databas"**, en rad per svar med `student_id`.
+Studenten och du når den bara via You-connectorns verktyg (`las_falt`, `las_svar`, `skriv_svar`, `foresla_ledtrad`,
+`uppdatera_ledtrad`), som bara visar och skriver studentens egna rader. Flikarna nedan beskriver vad verktygen läser.
 
 | Flik | Vad du använder den till |
 |---|---|
@@ -80,6 +82,7 @@ Studentens svar bor i Google Sheet **"You"** (`1l409RFUxKovyHe--to3XPcw-p9ESs8y5
 5. **Fånga ledtrådar.** När ett svar säger något om en nod längre fram (en drivkraft i Journeymap,
    en arbetsplats man *inte* vill ha), skriv en rad i `Ledtrådar` med status `förslag`, med studentens ord
    så långt det går. Fråga inte om den nu, följ samtalet. I FigJam blir den en lila lapp i målfältet.
+   `från_svar_id` är id:t som skriv_svar returnerade för just det svaret. Skriv alltid svaret först, i en egen tur, och gissa aldrig id.
 6. **Läs ledtrådar innan du går in i ett fält.** Hämta rader i `Ledtrådar` där `till_fält_id` hör till noden
    och status är `förslag`. Börja med dem: "I början sa du X. Stämmer det fortfarande?" Vid ja: skriv ett
    svar i `Svar`, sätt status `bekräftad` och fyll `Blev_svar_id`. Vid nej: `avfärdad`, radera inget.

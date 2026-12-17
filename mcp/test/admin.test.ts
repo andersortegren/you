@@ -69,8 +69,9 @@ test("synkkontrollen hittar avvikelser", async () => {
   db.tabs.Svar.rows.push(["ada-0001", "ada", "who.me.fel", "x", "", "", "claude", "", ""]);
   db.tabs.Svar.rows.push(["okand-0001", "okand", "who.me.styrkor", "", "", "", "claude", "", ""]);
   db.tabs["Ledtrådar"].rows.push(["ada-L0099", "ada", "ada-9999", "who.me.styrkor", "x", "bekräftad", "", "claude", "", ""]);
+  db.tabs["Ledtrådar"].rows.push(["ada-L0098", "ada", "bo-0001", "who.me.styrkor", "x", "förslag", "", "claude", "", ""]);
   const typer = new Set((await ren()).map((a) => a.typ));
-  for (const t of ["Dubblett-id", "Okänt fält", "Okänd student", "Tom text", "Från-svar finns inte", "Bekräftad utan svar"]) assert.ok(typer.has(t), t);
+  for (const t of ["Dubblett-id", "Okänt fält", "Okänd student", "Tom text", "Från-svar finns inte", "Bekräftad utan svar", "Pekar på annan students svar"]) assert.ok(typer.has(t), t);
 });
 
 test("briefen skickar vidare till studentens export", async () => {

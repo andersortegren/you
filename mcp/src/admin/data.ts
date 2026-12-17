@@ -196,7 +196,12 @@ export function kontroll(d: Data): Avvikelse[] {
   const ut: Avvikelse[] = [];
   const studenter = new Set(d.studenter.map((s) => s.id));
   const svarIds = new Map<string, number>();
-  for (const r of d.rader.svar) if (r["svar_id"]) svarIds.set(r["svar_id"], (svarIds.get(r["svar_id"]) ?? 0) + 1);
+  const svarAgare = new Map<string, string>();
+  for (const r of d.rader.svar) {
+    if (!r["svar_id"]) continue;
+    svarIds.set(r["svar_id"], (svarIds.get(r["svar_id"]) ?? 0) + 1);
+    svarAgare.set(r["svar_id"], r["student_id"]);
+  }
 
   for (const r of d.rader.svar) {
     if (!r["svar_id"] && !r["Text"]) continue;
@@ -222,6 +227,10 @@ export function kontroll(d: Data): Avvikelse[] {
     if (r["från_svar_id"] && !svarIds.has(r["från_svar_id"])) ut.push({ typ: "Från-svar finns inte", rad: var_, text: r["från_svar_id"] });
     if (r["till_fält_id"] && !d.allaFalt.has(r["till_fält_id"])) ut.push({ typ: "Okänt fält", rad: var_, text: r["till_fält_id"] });
     if (r["Blev_svar_id"] && !svarIds.has(r["Blev_svar_id"])) ut.push({ typ: "Blev-svar finns inte", rad: var_, text: r["Blev_svar_id"] });
+    for (const k of ["från_svar_id", "Blev_svar_id"]) {
+      const agare = svarAgare.get(r[k]);
+      if (agare && agare !== r["student_id"]) ut.push({ typ: "Pekar på annan students svar", rad: var_, text: `${id}: ${k} ${r[k]} tillhör ${agare}` });
+    }
     if (r["Status"] === "bekräftad" && !r["Blev_svar_id"]) ut.push({ typ: "Bekräftad utan svar", rad: var_, text: id });
     if (r["Status"] && !["förslag", "bekräftad", "avfärdad"].includes(r["Status"])) ut.push({ typ: "Okänd status", rad: var_, text: r["Status"] });
   }
