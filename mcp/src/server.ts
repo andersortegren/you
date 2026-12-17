@@ -4,6 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { avsnitt, nodIds } from "./karta.ts";
 import type { Db, Row } from "./sheets.ts";
+import { lasSnapshot, snapshotMarkdown } from "./export.ts";
 
 export const INSTRUKTIONER = `You · kursens intervjuare.
 Du intervjuar en student i kursen You (Berghs) och hjälper hen formulera sin egen kreativa brief.
@@ -15,6 +16,7 @@ Du intervjuar en student i kursen You (Berghs) och hjälper hen formulera sin eg
 6. Studentens personliga länkar (testsidan för Me Canvas spår 3 och Andras bild) får du med mina_lankar.
    I första samtalet: lägg dem i studentens FigJam som en sektion "Mina länkar" om du når tavlan, annars ge dem i chatten.
 7. Når du studentens FigJam: varje rad du skriver blir en lapp i rätt fält med svar_id som plugindata och lagernamn (regel 8 i kartan). Jämför tavlan med databasen i början av samtalet.
+8. Vill studenten ha en snapshot eller bygga en presentation: använd exportera (Markdown, briefen först), och ge länken till exportsidan från mina_lankar om hen vill ha PDF.
 Studentens data nås bara via verktygen. Sheet-id:n som nämns i kartan gäller inte här.
 Säg "databasen" till studenten, inte Sheet eller fliknamn.`;
 
@@ -53,7 +55,7 @@ export function byggServer(opts: {
   studentId: string;
   karta: string;
   db: Db;
-  lankar?: () => Promise<{ test: string; andra: string }>;
+  lankar?: () => Promise<{ test: string; andra: string; export?: string }>;
 }): McpServer {
   const { studentId, karta, db, lankar } = opts;
   const server = new McpServer(
@@ -248,6 +250,7 @@ export function byggServer(opts: {
         return json({
           testsida: l.test,
           andras_bild: l.andra,
+          export: l.export,
           meddelande_till_andra:
             "Hej! I en kurs på Berghs ska jag ta reda på hur andra ser mig. Det tar ungefär 5 minuter. " +
             "Var ärlig, det hjälper mig mer än att vara snäll, och det bedöms inte. " + l.andra,
@@ -256,6 +259,23 @@ export function byggServer(opts: {
       },
     );
   }
+
+  server.registerTool(
+    "exportera",
+    {
+      title: "Exportera snapshot",
+      description:
+        "En snapshot av allt studenten har i databasen som Markdown: kreativa briefen först, sedan svaren per canvas. " +
+        "Använd när studenten vill ha en export eller bygga en presentation.",
+      inputSchema: {},
+      annotations: las,
+    },
+    async () => {
+      const snap = await lasSnapshot(db, studentId, karta);
+      if (!snap) return fel("Studenten finns inte i databasen.");
+      return { content: [{ type: "text", text: snapshotMarkdown(snap) }] };
+    },
+  );
 
   server.registerPrompt(
     "intervju",
