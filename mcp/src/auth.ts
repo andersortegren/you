@@ -34,3 +34,8 @@ export async function testNyckel(secret: string, studentId: string): Promise<str
 export async function andraNyckel(secret: string, studentId: string): Promise<string> {
   return (await hmac(secret, `andra:${studentId}`)).slice(0, 24);
 }
+
+// Startsidan visar MCP-länken, så den har en egen nyckel och delas aldrig vidare.
+export async function hemNyckel(secret: string, studentId: string): Promise<string> {
+  return (await hmac(secret, `hem:${studentId}`)).slice(0, 24);
+}

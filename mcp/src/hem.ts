@@ -1,0 +1,141 @@
+// /hem/<student>/<nyckel> är personens startsida: "Kom igång" (FigJam, You-connectorn, projektinstruktionen)
+// och "Mina länkar" (testerna, Andras bild, exporten). Sidan visar MCP-länken och har därför en egen nyckel.
+// POST /hem/<student>/<nyckel>/figjam sparar länken till personens FigJam i Studenter.
+
+import { hemNyckel, likaSakert, studentNyckel } from "./auth.ts";
+import type { Db } from "./sheets.ts";
+import { FALT_TEST, TECKEN, TESTER, lankar } from "./test/routes.ts";
+import { esc, mittInnehall, sida } from "./test/sidor.ts";
+
+export const FIGJAM_MALL = "https://www.figma.com/board/Y6boUJFeCkToHkfPQhsYGe";
+export const PLATSHALLARE = "KLISTRA IN LÄNKEN TILL DIN FIGJAM HÄR";
+const FIGJAM_RE = /^https:\/\/(www\.)?figma\.com\/(board|file|design)\/[A-Za-z0-9]{10,}[^\s"'<>]*$/;
+
+const html = (body: string, status = 200) =>
+  new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+const jsonSvar = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8" } });
+const saknas = () => new Response("Okänd länk", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+const data = (o: unknown) => JSON.stringify(o).replace(/</g, "\\u003c");
+
+// start/projektinstruktion.md: allt efter första "---" är texten som klistras in.
+export function instruktionText(md: string): string {
+  const i = md.indexOf("\n---\n");
+  return (i >= 0 ? md.slice(i + 5) : md).trim();
+}
+
+export async function hanteraHem(req: Request, delar: string[], secret: string, db: Db, instruktionMd: string): Promise<Response> {
+  const [, studentId, nyckel, del] = delar;
+  if (delar.length < 3 || delar.length > 4) return saknas();
+  if (!likaSakert(nyckel, await hemNyckel(secret, studentId))) return saknas();
+  const rad = (await db.read("Studenter")).find((r) => r["student_id"] === studentId);
+  if (!rad) return saknas();
+
+  if (del === "figjam" && req.method === "POST") {
+    let figjam = "";
+    try {
+      figjam = String(((await req.json()) as { figjam?: unknown }).figjam ?? "").trim();
+    } catch {
+      return jsonSvar({ fel: "Något gick fel, försök igen" }, 400);
+    }
+    if (figjam.length > 400 || !FIGJAM_RE.test(figjam)) {
+      return jsonSvar({ fel: "Det ser inte ut som en Figma-länk. Kopiera länken från din FigJam (Share, Copy link)." }, 400);
+    }
+    if (figjam.includes("Y6boUJFeCkToHkfPQhsYGe")) {
+      return jsonSvar({ fel: "Det där är mallen. Duplicera den först och klistra in länken till din kopia." }, 400);
+    }
+    await db.update("Studenter", Number(rad._rad), { FigJam: figjam });
+    return jsonSvar({ figjam });
+  }
+  if (del || req.method !== "GET") return saknas();
+
+  const url = new URL(req.url);
+  const l = await lankar(secret, url.origin, studentId);
+  const mcp = `${url.origin}/mcp/${studentId}/${await studentNyckel(secret, studentId)}`;
+  const mina = (await db.read("Svar")).filter(
+    (r) => r["student_id"] === studentId && r["fält_id"] === FALT_TEST && r["Källa"] === "test",
+  );
+  const gjort = TESTER.filter((t) => mina.some((r) => r["Text"].startsWith(TECKEN[t])));
+  return html(
+    hemSida({
+      fornamn: (rad["Namn"] || studentId).trim().split(/\s+/)[0],
+      studentId,
+      mcp,
+      testBas: l.test,
+      andraUrl: l.andra,
+      gjort,
+      figjam: rad["FigJam"] ?? "",
+      instruktion: instruktionText(instruktionMd),
+    }),
+  );
+}
+
+export function hemSida(o: {
+  fornamn: string; studentId: string; mcp: string; testBas: string; andraUrl: string; gjort: string[];
+  figjam: string; instruktion: string;
+}): string {
+  const steg = (n: number, rubrik: string, kropp: string) =>
+    `<div class="kort steg" data-steg="${n}"><div class="q"><label><input type="checkbox" data-klar="${n}"> ${n}. ${rubrik}</label></div>${kropp}</div>`;
+  const kom = [
+    steg(1, "Gör en egen FigJam", `
+<p>Öppna kursens FigJam-mall, klicka på filnamnet högst upp och välj <b>Duplicate</b>. Kopian hamnar bland dina egna filer.</p>
+<p class="liten">Lägg kopian i ett team där du har en betald plats eller Figma Education. På gratisplanen räcker Figma-kopplingen bara till några få ändringar i månaden.</p>
+<p><a class="knapp ljus" href="${FIGJAM_MALL}" target="_blank" rel="noopener">Öppna FigJam-mallen</a></p>
+<p>Klistra sedan in länken till din kopia här, så kommer den med i instruktionen i steg 3:</p>
+<div class="rad" style="margin-top:0"><input id="figjam" type="url" placeholder="https://www.figma.com/board/…" value="${esc(o.figjam)}"><button class="knapp" id="sparaFigjam">Spara</button></div>
+<p class="liten" id="figjamStatus">${o.figjam ? "Sparad." : ""}</p>`),
+    steg(2, "Koppla You till Claude eller ChatGPT", `
+<p>Det här är din personliga You-länk. Den ger din AI åtkomst till dina svar i kursen, så dela den inte med någon.</p>
+<code id="mcp">${esc(o.mcp)}</code>
+<p><button class="knapp ljus" data-kopiera="mcp">Kopiera länken</button></p>
+<details><summary><b>Claude</b> (rekommenderas, gratiskontot räcker)</summary><ol>
+<li>Gå till <b>Inställningar</b>, <b>Connectors</b> och välj <b>Lägg till anpassad connector</b>.</li>
+<li>Döp den till <b>You</b>, klistra in länken och spara.</li>
+<li>Koppla också <b>Figma</b> i samma vy och logga in. Då kan Claude skriva i din FigJam.</li></ol></details>
+<details><summary><b>ChatGPT</b></summary><ol>
+<li>Gå till <b>Inställningar</b>, <b>Appar och connectors</b>, <b>Avancerat</b> och slå på <b>Utvecklarläge</b>.</li>
+<li>Skapa en ny connector, döp den till <b>You</b>, klistra in länken som adress och välj ingen autentisering.</li>
+<li>Slå på You i chatten innan du börjar. FigJam-delen fungerar bäst i Claude.</li></ol></details>`),
+    steg(3, "Skapa ett projekt som heter You", `
+<p>Skapa ett nytt projekt och döp det till <b>You</b>. Kopiera instruktionen och klistra in den som projektets instruktion. Den säger hur din AI ska använda din FigJam.</p>
+<p><button class="knapp ljus" data-kopiera="instruktion">Kopiera instruktionen</button> <span class="liten" id="instrStatus"></span></p>
+<details><summary class="liten">Visa texten</summary><pre id="instruktion"></pre></details>`),
+    steg(4, "Starta", `
+<p>Öppna en ny chatt i projektet och skriv <b>Starta You</b>. Din AI läser kursen och dina svar, säger var du står och föreslår var ni börjar. Skriv <b>paus</b> när du vill sluta för dagen.</p>`),
+  ].join("\n");
+
+  const figjamLank = o.figjam
+    ? `<p><a class="knapp ljus" href="${esc(o.figjam)}" target="_blank" rel="noopener">Öppna min FigJam</a></p>`
+    : `<p class="liten">Din FigJam visas här när du har sparat länken i steg 1.</p>`;
+  return sida(
+    "Start",
+    `<h1>Hej ${esc(o.fornamn)}</h1>
+<p class="lead">Det här är din startsida för You. Spara den som bokmärke och dela den inte, den innehåller din personliga You-länk.</p>
+<details id="komIgang" open><summary><h2 style="display:inline">Kom igång</h2> <span class="liten" id="komStatus">Gör det här en gång, ca 10 minuter.</span></summary>
+${kom}</details>
+<h2>Mina länkar</h2>
+<div id="minFigjam">${figjamLank}</div>
+<h2>Personlighetstester</h2>
+<p class="liten">Till Me Canvas, spår 3. Resultatet sparas i databasen, sedan pratar du med din AI om vad som stämmer och vad som skaver.</p>
+${mittInnehall({ bas: o.testBas, andraUrl: o.andraUrl, gjort: o.gjort })}
+<script>const HEM=${data({ instruktion: o.instruktion, platshallare: PLATSHALLARE, figjam: o.figjam, id: o.studentId })};${JS}</script>`,
+  );
+}
+
+const JS = `
+const $=id=>document.getElementById(id),NYCKEL='you-hem:'+HEM.id;
+let klara=JSON.parse(localStorage.getItem(NYCKEL)||'[]');
+function instr(){const f=HEM.figjam||HEM.platshallare;$('instruktion').textContent=HEM.instruktion.split(HEM.platshallare).join(f);
+  $('instrStatus').textContent=HEM.figjam?'':'Spara din FigJam-länk i steg 1 först, så står den med i texten.'}
+function bockar(){document.querySelectorAll('[data-klar]').forEach(c=>{c.checked=klara.includes(c.dataset.klar)});
+  const alla=klara.length>=4;$('komStatus').textContent=alla?'Klart ✓':'Gör det här en gång, ca 10 minuter.';return alla}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-klar]');if(!c)return;
+  klara=klara.filter(k=>k!==c.dataset.klar);if(c.checked)klara.push(c.dataset.klar);localStorage.setItem(NYCKEL,JSON.stringify(klara));bockar()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-kopiera]');if(!b)return;
+  await navigator.clipboard.writeText($(b.dataset.kopiera).textContent);const t=b.textContent;b.textContent='Kopierat';setTimeout(()=>b.textContent=t,1500)});
+$('sparaFigjam').onclick=async()=>{const b=$('sparaFigjam'),s=$('figjamStatus');b.disabled=true;s.textContent='Sparar …';s.className='liten';
+  try{const r=await fetch(location.pathname.replace(/\\/$/,'')+'/figjam',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({figjam:$('figjam').value.trim()})});
+    const d=await r.json();if(!r.ok)throw new Error(d.fel||'Något gick fel');HEM.figjam=d.figjam;s.textContent='Sparad.';instr();
+    const a=document.createElement('a');a.className='knapp ljus';a.href=d.figjam;a.target='_blank';a.rel='noopener';a.textContent='Öppna min FigJam';$('minFigjam').replaceChildren(a);
+  }catch(err){s.textContent=err.message;s.className='fel'}finally{b.disabled=false}};
+instr();if(bockar())$('komIgang').open=false;`;

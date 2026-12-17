@@ -42,7 +42,7 @@ test("alla sidor renderas", async () => {
     assert.match(await r.text(), re, p);
   }
   const tsv = await (await hantera(get("/larare/hemlis?format=tsv"), env, db, karta)).text();
-  assert.match(tsv, /^student_id\tNamn\tMCP\tTest\tAndras bild\tExport\npilot\t/);
+  assert.match(tsv, /^student_id\tNamn\tStartsida\tMCP\tTest\tAndras bild\tExport\npilot\t/);
   const csv = await (await hantera(get("/larare/hemlis?format=csv"), env, db, karta)).text();
   assert.match(csv, /"student_id";"Namn"/);
 });
