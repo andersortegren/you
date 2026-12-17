@@ -24,9 +24,14 @@ h3{font-size:16px;margin:18px 0 6px}.lead{color:#555;margin:0 0 20px}.liten{font
 .ruta{background:#fff;border-radius:12px;padding:16px 18px;margin:0 0 12px;box-shadow:0 1px 2px #0001}
 table{border-collapse:collapse;background:#fff;border-radius:12px;box-shadow:0 1px 2px #0001;width:100%}
 th,td{padding:7px 9px;border-bottom:1px solid #eee3c6;text-align:left;vertical-align:middle}
-th{background:#f6efdc;font-size:12px;font-weight:600;white-space:nowrap;position:sticky;top:44px;z-index:1}
+th{background:#f6efdc;font-size:12px;font-weight:600;white-space:nowrap;position:sticky;top:var(--hh,52px);z-index:2}
 th[data-sort]{cursor:pointer}th[data-sort]:hover{background:#efe4c4}tr.dold{display:none}
-.skrolla{overflow-x:auto;border-radius:12px}td.n{text-align:center;padding:4px}
+.skrolla{overflow-x:auto;border-radius:12px}.skrolla th{top:0}
+.skrolla th:first-child,.skrolla td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 #eee3c6}.skrolla th:first-child{z-index:3;background:#f6efdc}
+body.fast{height:100vh;display:flex;flex-direction:column;overflow:hidden}body.fast header{flex:none}
+body.fast main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-bottom:16px}
+body.fast .skrolla{flex:1;min-height:0;overflow:auto;background:#fff;box-shadow:0 1px 2px #0001}body.fast .skrolla table{box-shadow:none;border-radius:0}
+@media(max-height:620px){body.fast{height:auto;overflow:visible}body.fast .skrolla{overflow-x:auto}}td.n{text-align:center;padding:4px}
 .cell{display:inline-block;min-width:34px;padding:3px 6px;border-radius:6px;font-size:13px;font-weight:600;text-align:center}
 .tom{background:#f3efe4;color:#bbb}.låg{background:#f9e3b4;color:#7a5200}.mellan{background:#cfe3f7;color:#164a7a}.hög{background:#bfe5c8;color:#14532d}
 th .modul{display:block;font-size:10px;font-weight:400;color:#998;text-transform:uppercase;letter-spacing:.05em}
@@ -64,6 +69,7 @@ dl.front{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-si
 @media print{header,.ej-print{display:none!important}body{background:#fff}main{padding:0}.ruta,details.canvas,table{box-shadow:none}}`;
 
 const JS = `
+document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-kopiera]");if(!b)return;e.preventDefault();
 const t=b.dataset.kopiera.startsWith("#")?document.querySelector(b.dataset.kopiera).value:b.dataset.kopiera;
 await navigator.clipboard.writeText(t);const o=b.textContent;b.textContent="Kopierat";b.classList.add("ok");setTimeout(()=>{b.textContent=o;b.classList.remove("ok")},1500)});
@@ -80,10 +86,10 @@ const visa=()=>{const d=location.hash&&document.getElementById(decodeURIComponen
 
 type Flik = "oversikt" | "aktivitet" | "kurs" | "karta" | "synk" | "lankar" | "";
 
-function sida(titel: string, bas: string, flik: Flik, kropp: string): string {
+function sida(titel: string, bas: string, flik: Flik, kropp: string, fast = false): string {
   const l = (f: Flik, href: string, namn: string) => `<a href="${bas}${href}"${f === flik ? ' class="akt"' : ""}>${namn}</a>`;
   return `<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${esc(titel)} · You lärare</title><style>${CSS}</style></head><body>
+<meta name="robots" content="noindex"><title>${esc(titel)} · You lärare</title><style>${CSS}</style></head><body${fast ? ' class="fast"' : ""}>
 <header><div class="in"><b>You · lärare</b><nav>${l("oversikt", "", "Översikt")}${l("aktivitet", "/aktivitet", "Aktivitet")}${l("kurs", "/kurs", "Kursen")}${l("karta", "/karta", "Kurskartan")}${l("synk", "/synk", "Synk")}${l("lankar", "/lankar", "Länkar")}</nav></div></header>
 <main>${kropp}</main><script>${JS}</script></body></html>`;
 }
@@ -135,7 +141,7 @@ export function oversikt(o: { bas: string; data: Data; lagen: StudentLage[]; nu:
         .join("");
       const t = l.tester;
       const testV = +t.bigfive + +t.riasec + +t.varden + Math.min(t.andra, 2);
-      const tester = `<td data-v="${testV}" title="Big Five, RIASEC, Värdekort, Andras bild (antal personer)">${[
+      const tester = `<td data-v="${testV}" style="white-space:nowrap" title="Big Five, RIASEC, Värdekort, Andras bild (antal personer)">${[
         t.bigfive ? "B5" : "<span style='color:#ccc'>B5</span>",
         t.riasec ? "R" : "<span style='color:#ccc'>R</span>",
         t.varden ? "V" : "<span style='color:#ccc'>V</span>",
@@ -160,6 +166,7 @@ export function oversikt(o: { bas: string; data: Data; lagen: StudentLage[]; nu:
 <input type="search" id="sok" placeholder="Sök student …"> <a class="chip" href="${bas}?format=csv">Ladda ner CSV</a></div>
 ${legend()}
 <div class="skrolla"><table data-sortera><thead>${thRad}</thead><tbody>${rader}</tbody></table></div>`,
+    true,
   );
 }
 
