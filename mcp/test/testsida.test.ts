@@ -118,3 +118,33 @@ test("testsidan: nycklar, sidor och skrivning", async () => {
   assert.match(await (await hantera(req(`/andra/pilot/${ak}`), env, db, "")).text(), /Hur ser du Pia\?/);
   assert.equal((await hantera(req(`/andra/pilot/${tk}`), env, db, "")).status, 404);
 });
+
+test("startsidan visar MCP-länk, instruktion och sparar FigJam", async () => {
+  const { hemNyckel } = await import("../src/auth.ts");
+  const db = new FakeDb();
+  db.tabs.Studenter.header.push("FigJam");
+  const md = "# Rubrik\n\n> Lärarnotis\n\n---\n\nDu hjälper mig.\n\n- **Min FigJam:** KLISTRA IN LÄNKEN TILL DIN FIGJAM HÄR\n";
+  const nyckel = await hemNyckel("hemlis", "pilot");
+  assert.equal((await hantera(req(`/hem/pilot/${await testNyckel("hemlis", "pilot")}`), env, db, "", new Date(), md)).status, 404);
+  const sidan = await (await hantera(req(`/hem/pilot/${nyckel}`), env, db, "", new Date(), md)).text();
+  assert.match(sidan, /Hej Pia/);
+  assert.ok(sidan.includes(`https://x.dev/mcp/pilot/${await studentNyckel("hemlis", "pilot")}`));
+  assert.ok(sidan.includes(`https://x.dev/test/pilot/${await testNyckel("hemlis", "pilot")}/bigfive`));
+  assert.ok(sidan.includes("Du hjälper mig.") && !sidan.includes("Lärarnotis"));
+  const post = (figjam: string) => hantera(req(`/hem/pilot/${nyckel}/figjam`, { figjam }), env, db, "", new Date(), md);
+  assert.equal((await post("hej")).status, 400);
+  assert.equal((await post("https://www.figma.com/board/Y6boUJFeCkToHkfPQhsYGe/You-pilot")).status, 400);
+  const mitt = "https://www.figma.com/board/AbCdEfGhIjKlMn/Min-You?node-id=0-1";
+  assert.equal((await post(mitt)).status, 200);
+  // FakeDb.update gör inget; kontrollera att rätt anrop görs.
+  let anrop: unknown[] = [];
+  db.update = async (...a: unknown[]) => { anrop = a; };
+  await post(mitt);
+  assert.deepEqual(anrop, ["Studenter", 2, { FigJam: mitt }]);
+});
+
+test("lankar() ger startsidans adress", async () => {
+  const { lankar } = await import("../src/test/routes.ts");
+  const l = await lankar("hemlis", "https://x.dev", "pilot");
+  assert.match(l.hem, /^https:\/\/x\.dev\/hem\/pilot\//);
+});

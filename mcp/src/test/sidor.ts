@@ -22,8 +22,10 @@ p.lead{color:#555;margin:0 0 24px}.kort{background:#fff;border-radius:12px;paddi
 .räkna span.ok{background:#cdebd3}.räkna span.over{background:#f7d4d1;color:#b3261e;font-weight:600}
 .räkna.fast{position:sticky;top:0;z-index:2;background:#fbf7ec;padding:12px 0;margin:0 0 12px;border-bottom:1px solid #eee3c6}
 .räkna b{width:100%;font-size:14px}.fras{font-size:22px;font-weight:600;margin:16px 0 8px}
-.skala button.full{color:#bbb;border-style:dashed}.fel{color:#b3261e;font-weight:600}textarea,select{width:100%;font:inherit;padding:10px;border:1px solid #d9d2c0;border-radius:8px}
+.skala button.full{color:#bbb;border-style:dashed}.fel{color:#b3261e;font-weight:600}textarea,select,input[type=url]{width:100%;font:inherit;padding:10px;border:1px solid #d9d2c0;border-radius:8px}
 textarea{min-height:90px}ul.res{padding-left:20px}li{margin:6px 0}.liten{font-size:14px;color:#666}
+pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,monospace;background:#fff;border:1px solid #eee3c6;border-radius:8px;padding:12px;max-height:320px;overflow:auto}
+code{font:14px ui-monospace,Menlo,monospace;background:#fff;border:1px solid #d9d2c0;border-radius:6px;padding:8px 10px;display:block;word-break:break-all}
 blockquote{margin:0;padding:12px 16px;background:#fff;border-left:4px solid #f2c14e;border-radius:4px}`;
 
 export function sida(titel: string, kropp: string): string {
@@ -31,25 +33,31 @@ export function sida(titel: string, kropp: string): string {
 <meta name="robots" content="noindex"><title>${esc(titel)} · You</title><style>${CSS}</style></head><body><main>${kropp}</main></body></html>`;
 }
 
-export function meny(o: { fornamn: string; bas: string; andraUrl: string; gjort: string[] }): string {
+// Testerna, Andras bild och exporten. Visas på testsidan och på startsidan (src/hem.ts).
+export function mittInnehall(o: { bas: string; andraUrl: string; gjort: string[]; rubrik?: string }): string {
   const t = (id: string, namn: string, tid: string, om: string) =>
     `<div class="kort"><div class="q">${namn}${o.gjort.includes(id) ? " ✓" : ""}</div><p class="liten">${tid}. ${om}</p>
 <a class="knapp" href="${esc(o.bas)}/${id}">${o.gjort.includes(id) ? "Gör om" : "Starta"}</a></div>`;
   const medd = `Hej! I en kurs på Berghs ska jag ta reda på hur andra ser mig. Det tar ungefär 5 minuter. Var ärlig, det hjälper mig mer än att vara snäll, och det bedöms inte. ${o.andraUrl}`;
-  return sida(
-    "Personlighet",
-    `<h1>Hej ${esc(o.fornamn)}</h1>
-<p class="lead">Tre tester för Me Canvas, spår 3. De säger inte vem du är, men ger dig ord för hur du fungerar. Resultaten bedöms aldrig. Gör dem gärna vid olika tillfällen. Resultatet sparas i din databas, och sedan pratar du med Claude om vad som stämmer och vad som skaver.</p>
+  return `${o.rubrik ?? ""}
 ${t("bigfive", "Big Five", "120 påståenden, ca 15 min", "Fem stora personlighetsdrag och trettio fasetter.")}
 ${t("riasec", "Intressen (RIASEC)", "60 arbetsuppgifter, ca 7 min", "Vilken sorts arbete du dras till. Ger en Holland-kod med tre bokstäver.")}
 ${t("varden", "Värdekort", "20 kort, ca 10 min", "Vad ett jobb måste ge dig. Du måste välja, det är poängen.")}
 <h2>Andras bild</h2>
 <p>Skicka det här till din buddy och till en person utanför Berghs som har sett dig arbeta.</p>
 <blockquote id="m">${esc(medd)}</blockquote>
+<p><button class="knapp ljus" onclick="navigator.clipboard.writeText(document.getElementById('m').innerText).then(()=>this.textContent='Kopierat')">Kopiera meddelandet</button></p>
 <h2>Exportera</h2>
 <p>En snapshot av allt i din databas, med briefen först. Spara som PDF eller ladda ner som Markdown och bygg en presentation kring den.</p>
-<p><a class="knapp" href="${esc(o.bas)}/export">Öppna exporten</a></p>
-<p><button class="knapp ljus" onclick="navigator.clipboard.writeText(document.getElementById('m').innerText).then(()=>this.textContent='Kopierat')">Kopiera meddelandet</button></p>`,
+<p><a class="knapp" href="${esc(o.bas)}/export">Öppna exporten</a></p>`;
+}
+
+export function meny(o: { fornamn: string; bas: string; andraUrl: string; gjort: string[] }): string {
+  return sida(
+    "Personlighet",
+    `<h1>Hej ${esc(o.fornamn)}</h1>
+<p class="lead">Tre tester för Me Canvas, spår 3. De säger inte vem du är, men ger dig ord för hur du fungerar. Resultaten bedöms aldrig. Gör dem gärna vid olika tillfällen. Resultatet sparas i din databas, och sedan pratar du med Claude om vad som stämmer och vad som skaver.</p>
+${mittInnehall(o)}`,
   );
 }
 

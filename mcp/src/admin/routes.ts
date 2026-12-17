@@ -47,8 +47,8 @@ export async function hanteraLarare(
     if (format === "tsv") {
       const rader = await Promise.all(data.studenter.map(async (s) => ({ ...s, ...(await alla(s)) })));
       return svar(
-        "student_id\tNamn\tMCP\tTest\tAndras bild\tExport\n" +
-          rader.map((r) => [r.id, r.namn, r.mcp, r.test, r.andra, r.export].join("\t")).join("\n") + "\n",
+        "student_id\tNamn\tStartsida\tMCP\tTest\tAndras bild\tExport\n" +
+          rader.map((r) => [r.id, r.namn, r.hem, r.mcp, r.test, r.andra, r.export].join("\t")).join("\n") + "\n",
         "text/plain",
       );
     }

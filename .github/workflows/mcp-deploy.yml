@@ -3,7 +3,7 @@ name: Deploy MCP-server
 on:
   push:
     branches: [main]
-    paths: ["mcp/**", "kurs-karta.md", ".github/workflows/mcp-deploy.yml"]
+    paths: ["mcp/**", "kurs-karta.md", "start/projektinstruktion.md", ".github/workflows/mcp-deploy.yml"]
   workflow_dispatch:
 
 jobs:

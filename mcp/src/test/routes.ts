@@ -1,7 +1,7 @@
 // /test/<student>/<nyckel>[/bigfive|riasec|varden] och /andra/<student>/<nyckel>.
 // Svaren räknas om till poäng här och bara resultatet skrivs till Svar, en tanke per rad.
 
-import { andraNyckel, likaSakert, testNyckel } from "../auth.ts";
+import { andraNyckel, hemNyckel, likaSakert, testNyckel } from "../auth.ts";
 import { nextId, stamp } from "../server.ts";
 import type { Db } from "../sheets.ts";
 import { filnamn, lasSnapshot, snapshotMarkdown, snapshotSida } from "../export.ts";
@@ -24,6 +24,8 @@ export async function lankar(secret: string, origin: string, studentId: string) 
     test: `${origin}/test/${studentId}/${await testNyckel(secret, studentId)}`,
     andra: `${origin}/andra/${studentId}/${await andraNyckel(secret, studentId)}`,
     export: `${origin}/test/${studentId}/${await testNyckel(secret, studentId)}/export`,
+    // Startsidan visar MCP-länken. Den lämnas inte ut av mina_lankar och hamnar aldrig i FigJam.
+    hem: `${origin}/hem/${studentId}/${await hemNyckel(secret, studentId)}`,
   };
 }
 

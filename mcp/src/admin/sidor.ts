@@ -6,6 +6,7 @@ import type { Avvikelse, Canvas, Data, Handelse, Niva, StudentLage } from "./dat
 
 export interface Lankar {
   mcp: string;
+  hem: string; // startsidan, det enda personen behöver få
   test: string;
   andra: string;
   export: string; // studentens export (src/export.ts), briefen först
@@ -238,7 +239,7 @@ ${lt.map((x) => `<div class="lt" style="margin-top:6px">◆ Ledtråd: ${esc(x.te
     `<p class="liten ej-print"><a href="${bas}">← Översikt</a></p>
 <h1>${esc(s.namn)}</h1><p class="lead">${esc(s.id)}${s.grupp ? " · " + esc(s.grupp) : ""}${s.inriktning ? " · " + esc(s.inriktning) : ""} · senast aktiv ${sedan(l.senast, nu)}${l.senast ? ` (${esc(l.senast)})` : ""}</p>
 <div class="chips ej-print"><a class="knapp" href="${esc(lankar.export)}" target="_blank" rel="noopener">Export med briefen (${l.brief.fyllda}/${l.brief.av})</a>
-<button class="knapp ljus" data-kopiera="${esc(lankar.mcp)}">Kopiera MCP-länk</button>${knapp(lankar.test, "Testsida")}
+<button class="knapp ljus" data-kopiera="${esc(lankar.hem)}">Kopiera startsidan</button>${knapp(lankar.hem, "Startsida")}<button class="knapp ljus" data-kopiera="${esc(lankar.mcp)}">Kopiera MCP-länk</button>${knapp(lankar.test, "Testsida")}
 <button class="knapp ljus" data-kopiera="${esc(lankar.andra)}">Kopiera Andras bild-länk</button>${s.figjam ? knapp(s.figjam, "FigJam") : ""}</div>
 <div class="grid2"><div>
 <div class="kpi"><div><b>${l.svar.length}</b><span>svar</span></div><div><b>${oppna.length}</b><span>öppna ledtrådar</span></div>
@@ -359,7 +360,7 @@ export function lankSida(o: { bas: string; rader: (Lankar & { id: string; namn: 
   const tr = rader
     .map(
       (r) => `<tr data-grupp="${esc(r.grupp)}" data-sok="${esc((r.namn + " " + r.id).toLowerCase())}"><td><a href="${bas}/student/${esc(r.id)}"><b>${esc(r.namn)}</b></a><br><span class="liten">${esc(r.id)}</span></td>
-<td>${kop(r.mcp)}</td><td><a class="knapp ljus" href="${esc(r.test)}" target="_blank" rel="noopener">Öppna</a> ${kop(r.test)}</td><td><a class="knapp ljus" href="${esc(r.andra)}" target="_blank" rel="noopener">Öppna</a> ${kop(r.andra)}</td>
+<td><a class="knapp" href="${esc(r.hem)}" target="_blank" rel="noopener">Öppna</a> ${kop(r.hem)}</td><td>${kop(r.mcp)}</td><td><a class="knapp ljus" href="${esc(r.test)}" target="_blank" rel="noopener">Öppna</a> ${kop(r.test)}</td><td><a class="knapp ljus" href="${esc(r.andra)}" target="_blank" rel="noopener">Öppna</a> ${kop(r.andra)}</td>
 <td><a class="knapp ljus" href="${esc(r.export)}" target="_blank" rel="noopener">Öppna</a></td></tr>`,
     )
     .join("");
@@ -367,8 +368,8 @@ export function lankSida(o: { bas: string; rader: (Lankar & { id: string; namn: 
     "Länkar",
     bas,
     "lankar",
-    `<h1>Länkar</h1><p class="lead">${rader.length} studenter. Dela inte den här sidan, den ger åtkomst till allas länkar.</p>
+    `<h1>Länkar</h1><p class="lead">${rader.length} studenter. Dela inte den här sidan, den ger åtkomst till allas länkar. Varje person behöver bara sin startsida: där finns FigJam-mallen, MCP-länken, instruktionen och testerna.</p>
 <div class="chips"><input type="search" id="sok" placeholder="Sök student …"><a class="chip" href="${bas}?format=tsv">Som tabbseparerad text</a></div>
-<table><thead><tr><th>Student</th><th>MCP (Claude/ChatGPT)</th><th>Testsida</th><th>Andras bild</th><th>Export</th></tr></thead><tbody>${tr}</tbody></table>`,
+<table><thead><tr><th>Student</th><th>Startsida (skicka den här)</th><th>MCP (Claude/ChatGPT)</th><th>Testsida</th><th>Andras bild</th><th>Export</th></tr></thead><tbody>${tr}</tbody></table>`,
   );
 }

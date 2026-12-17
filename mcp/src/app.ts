@@ -6,6 +6,7 @@ import { byggServer } from "./server.ts";
 import type { Db } from "./sheets.ts";
 import { hanteraTest, lankar } from "./test/routes.ts";
 import { hanteraLarare } from "./admin/routes.ts";
+import { hanteraHem } from "./hem.ts";
 
 export interface Env {
   SHEET_ID: string;
@@ -17,7 +18,9 @@ export interface Env {
 const text = (body: string, status = 200) =>
   new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 
-export async function hantera(req: Request, env: Env, db: Db, kartaText: string, nu = new Date()): Promise<Response> {
+export async function hantera(
+  req: Request, env: Env, db: Db, kartaText: string, nu = new Date(), instruktionMd = "",
+): Promise<Response> {
   const url = new URL(req.url);
   const delar = url.pathname.split("/").filter(Boolean);
 
@@ -41,6 +44,8 @@ export async function hantera(req: Request, env: Env, db: Db, kartaText: string,
     await server.connect(transport);
     return transport.handleRequest(req);
   }
+
+  if (delar[0] === "hem") return hanteraHem(req, delar, env.LINK_SECRET, db, instruktionMd);
 
   if (delar[0] === "test" || delar[0] === "andra") return hanteraTest(req, delar, env.LINK_SECRET, db, kartaText);
 
