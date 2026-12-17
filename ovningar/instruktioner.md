@@ -179,7 +179,7 @@ Validera det du tror, eller fråga om det du undrar, hos människor som redan va
 # Projekt
 
 ### Kreativ brief [NY, ersätter Project Canvas]
-Kursen slutar i en brief där kunden är du själv. Den ska vara så tydlig att Ville kan hjälpa dig att genomföra projektet utan att ha gått kursen.
+Kursen slutar i en brief där kunden är du själv. Den ska vara så tydlig att någon som inte har gått kursen kan hjälpa dig att genomföra projektet.
 
 **Utförande**
 - Ensam, med stöd av arbetsgruppen. Rad 1 hämtar du från dina canvasar, rad 2 och 3 skriver du nytt.
@@ -201,8 +201,8 @@ Rad 2 · Kravspec
 
 Rad 3 · Överlämning
 11. Lyckat: Hur vet du att det blev bra?
-12. Hjälp: Vad vill du ha hjälp med av Ville?
-13. En mening: Om Ville bara läste en mening, vilken?
+12. Hjälp: Vad behöver du hjälp med, och av vem?
+13. En mening: Om någon bara läste en mening av briefen, vilken?
 14. Första idé: Din första tanke om projektet. Den får ändras.
 
 ---

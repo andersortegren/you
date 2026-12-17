@@ -18,7 +18,7 @@ class FakeDb implements Db {
         ["what.target.roll", "what.target", "3b", "Roll", "?"],
         ["projekt.brief.vem", "projekt.brief", "1a", "Vem jag är", "Röd tråd?"],
         ["projekt.brief.bevisa", "projekt.brief", "2a", "Projektet måste bevisa", "1–3 krav"],
-        ["projekt.brief.en-mening", "projekt.brief", "3c", "En mening till Ville", "?"],
+        ["projekt.brief.en-mening", "projekt.brief", "3c", "En mening", "?"],
         ["projekt.brief.ide", "projekt.brief", "3d", "Första idé (valfri)", "?"],
       ],
     },

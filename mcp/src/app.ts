@@ -5,7 +5,7 @@ import { likaSakert, studentNyckel } from "./auth.ts";
 import { byggServer } from "./server.ts";
 import type { Db } from "./sheets.ts";
 import { hanteraTest, lankar } from "./test/routes.ts";
-import { hanteraLarare } from "./admin/routes.ts";
+import { hanteraLarare, type LarareEnv } from "./admin/routes.ts";
 import { hanteraHem } from "./hem.ts";
 
 export interface Env {
@@ -13,6 +13,8 @@ export interface Env {
   GOOGLE_SA_EMAIL: string;
   GOOGLE_SA_KEY: string;
   LINK_SECRET: string;
+  ADMIN_INLOGG?: string; // lärarnas inloggning, en rad per person: "namn@exempel.se pinkod"
+  BACKUP?: LarareEnv["BACKUP"]; // KV för nattliga backuper och spärr vid fel pinkod
 }
 
 const text = (body: string, status = 200) =>

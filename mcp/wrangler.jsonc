@@ -6,10 +6,14 @@
   "compatibility_flags": ["nodejs_compat"],
   // kurs-karta.md byggs in som text vid varje deploy
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  // Backup av databasen varje natt kl. 03 svensk vintertid (02 UTC)
+  "triggers": { "crons": ["0 2 * * *"] },
+  // KV för backuperna och spärren vid fel pinkod. Wrangler skapar namnrymden vid första deploy.
+  "kv_namespaces": [{ "binding": "BACKUP" }],
   "vars": {
     // Google Sheet "You · databas"
     "SHEET_ID": "1i38zBGgWKUARA_L5qwuVOjs4qm4UEfmUgk0MvJw39H4"
   }
   // Hemligheter (sätts med `wrangler secret put` eller i GitHub Actions):
-  // GOOGLE_SA_EMAIL, GOOGLE_SA_KEY, LINK_SECRET
+  // GOOGLE_SA_EMAIL, GOOGLE_SA_KEY, LINK_SECRET, ADMIN_INLOGG (lärarnas e-post och pinkod)
 }
