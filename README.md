@@ -7,6 +7,7 @@ Kursen You på Berghs, i tre lager med varsin källa:
 3. **Studentens svar**: Google Sheet "You", fliken **Svar** (och **Ledtrådar**). FigJam är frontend där studenten drar lappar.
 
 ## Övrigt i repot
+- `start/`: paketet till studenter: startguide, projektinstruktion för Claude och pilotplan.
 - `frontend/`: artifact-frontenden "You canvasar" och Apps Script mot Sheet.
 - `studenter/`: påhittad teststudent (Alex Exempel) från tidigt test.
 - `logg.md`: ändringslogg.

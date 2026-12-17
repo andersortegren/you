@@ -2,7 +2,7 @@
 namn: You · kurskarta för LLM-intervju
 version: 0.4.2 (FigJam-regel 8 med svar_id; 2026-12-16, spår 3 personlighet med testsida, Golden Circle borttagen, Intervju i peer groups)
 källa_för: kursens logik (vad vi vill förstå, hur delarna hänger ihop, när bilden räcker)
-inte_källa_för: studentens svar (de bor i Google Sheet "You"), kursens fältlista (Sheet-fliken Fält)
+inte_källa_för: studentens svar (de bor i studentens egen databas, ett Google Sheet), kursens fältlista (Sheet-fliken Fält)
 ---
 
 # You · kurskarta
@@ -57,7 +57,8 @@ fråga dig: *vilken länk är svagast just nu?*
 
 ## 3. Data: läs först, Sheet vinner alltid
 
-Studentens svar bor i Google Sheet **"You"** (`1l409RFUxKovyHe--to3XPcw-p9ESs8y5V_vfKNEpqGQ`).
+Studentens svar bor i studentens egen databas, en kopia av Google Sheet-mallen "You · databasmall".
+Länken står i projektinstruktionen. Varje student har sin egen kopia.
 
 | Flik | Vad du använder den till |
 |---|---|
