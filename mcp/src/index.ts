@@ -1,6 +1,6 @@
 // Cloudflare Worker: /mcp/<student_id>/<nyckel> är studentens MCP-adress.
 // /test/<student_id>/<nyckel> och /andra/<student_id>/<nyckel> är testsidorna för Me Canvas spår 3.
-// /larare/<LINK_SECRET> listar alla studenters adresser.
+// /larare/<LINK_SECRET> är lärarvyn (src/admin/).
 
 import karta from "../../kurs-karta.md";
 import { hantera, type Env } from "./app.ts";

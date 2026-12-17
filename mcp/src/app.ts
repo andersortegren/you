@@ -5,7 +5,7 @@ import { likaSakert, studentNyckel } from "./auth.ts";
 import { byggServer } from "./server.ts";
 import type { Db } from "./sheets.ts";
 import { hanteraTest, lankar } from "./test/routes.ts";
-import { lararlista } from "./test/sidor.ts";
+import { hanteraLarare } from "./admin/routes.ts";
 
 export interface Env {
   SHEET_ID: string;
@@ -17,28 +17,11 @@ export interface Env {
 const text = (body: string, status = 200) =>
   new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 
-export async function hantera(req: Request, env: Env, db: Db, kartaText: string): Promise<Response> {
+export async function hantera(req: Request, env: Env, db: Db, kartaText: string, nu = new Date()): Promise<Response> {
   const url = new URL(req.url);
   const delar = url.pathname.split("/").filter(Boolean);
 
-  if (delar[0] === "larare" && delar.length === 2) {
-    if (!likaSakert(delar[1], env.LINK_SECRET)) return text("Fel nyckel", 403);
-    const studenter = (await db.read("Studenter")).filter((r) => r["student_id"]);
-    const rader = await Promise.all(
-      studenter.map(async (s) => {
-        const id = s["student_id"];
-        const l = await lankar(env.LINK_SECRET, url.origin, id);
-        return { id, namn: s["Namn"] || id, mcp: `${url.origin}/mcp/${id}/${await studentNyckel(env.LINK_SECRET, id)}`, ...l };
-      }),
-    );
-    if (url.searchParams.get("format") === "tsv") {
-      return text(
-        "student_id\tNamn\tMCP\tTest\tAndras bild\n" +
-          rader.map((r) => [r.id, r.namn, r.mcp, r.test, r.andra].join("\t")).join("\n") + "\n",
-      );
-    }
-    return new Response(lararlista(rader), { headers: { "content-type": "text/html; charset=utf-8" } });
-  }
+  if (delar[0] === "larare") return hanteraLarare(req, delar, env, db, kartaText, nu);
 
   if (delar[0] === "mcp" && delar.length === 3) {
     const [, studentId, nyckel] = delar;

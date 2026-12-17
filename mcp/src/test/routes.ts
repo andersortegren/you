@@ -10,7 +10,7 @@ import { andraSida, meny, test } from "./sidor.ts";
 
 export const FALT_TEST = "who.me.personlighet";
 export const FALT_ANDRA = "who.me.andras-bild";
-const TESTER = ["bigfive", "riasec", "varden"] as const;
+export const TESTER = ["bigfive", "riasec", "varden"] as const;
 type TestId = (typeof TESTER)[number];
 
 const html = (body: string, status = 200) =>
@@ -43,7 +43,7 @@ async function skrivRader(db: Db, studentId: string, falt: string, kalla: string
   }
 }
 
-const TECKEN: Record<TestId, string> = { bigfive: "Öppenhet ", riasec: "Holland-kod ", varden: "Viktigaste värden" };
+export const TECKEN: Record<TestId, string> = { bigfive: "Öppenhet ", riasec: "Holland-kod ", varden: "Viktigaste värden" };
 
 export async function hanteraTest(
   req: Request, delar: string[], secret: string, db: Db, karta = "",
