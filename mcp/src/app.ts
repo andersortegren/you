@@ -2,7 +2,6 @@
 
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { likaSakert, studentNyckel } from "./auth.ts";
-import { hanteraBrief } from "./brief.ts";
 import { byggServer } from "./server.ts";
 import type { Db } from "./sheets.ts";
 import { hanteraTest, lankar } from "./test/routes.ts";
@@ -43,9 +42,7 @@ export async function hantera(req: Request, env: Env, db: Db, kartaText: string,
     return transport.handleRequest(req);
   }
 
-  if (delar[0] === "ville") return hanteraBrief(url, delar, env.LINK_SECRET, db);
-
-  if (delar[0] === "test" || delar[0] === "andra") return hanteraTest(req, delar, env.LINK_SECRET, db);
+  if (delar[0] === "test" || delar[0] === "andra") return hanteraTest(req, delar, env.LINK_SECRET, db, kartaText);
 
   return text("You · MCP-server för kursen You (Berghs).\n", url.pathname === "/" ? 200 : 404);
 }

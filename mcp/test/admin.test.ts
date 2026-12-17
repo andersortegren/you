@@ -28,7 +28,7 @@ test("lärarvyn kräver nyckeln och är bara läsning", async () => {
 test("alla sidor renderas", async () => {
   const db = demoDb();
   const sidor: [string, RegExp][] = [
-    ["", /Översikt[\s\S]*Ada Berg[\s\S]*\/ville\/[\w-]+\/ada/],
+    ["", /Översikt[\s\S]*Ada Berg[\s\S]*student\/ada\/brief/],
     ["/student/ada", /Ada Berg[\s\S]*Kopiera MCP-länk[\s\S]*Me Canvas/],
     ["/aktivitet", /Aktivitet/],
     ["/kurs", /9\.9 \(test\)[\s\S]*Target Canvas/],
@@ -42,7 +42,7 @@ test("alla sidor renderas", async () => {
     assert.match(await r.text(), re, p);
   }
   const tsv = await (await hantera(get("/larare/hemlis?format=tsv"), env, db, karta)).text();
-  assert.match(tsv, /^student_id\tNamn\tMCP\tTest\tAndras bild\tBrief\npilot\t/);
+  assert.match(tsv, /^student_id\tNamn\tMCP\tTest\tAndras bild\tExport\npilot\t/);
   const csv = await (await hantera(get("/larare/hemlis?format=csv"), env, db, karta)).text();
   assert.match(csv, /"student_id";"Namn"/);
 });
@@ -73,10 +73,10 @@ test("synkkontrollen hittar avvikelser", async () => {
   for (const t of ["Dubblett-id", "Okänt fält", "Okänd student", "Tom text", "Från-svar finns inte", "Bekräftad utan svar"]) assert.ok(typer.has(t), t);
 });
 
-test("briefen skickar vidare till Villes sida", async () => {
+test("briefen skickar vidare till studentens export", async () => {
   const r = await hantera(get("/larare/hemlis/student/bo/brief"), env, demoDb(), karta);
   assert.equal(r.status, 302);
-  assert.match(r.headers.get("location")!, /^https:\/\/x\.dev\/ville\/[\w-]+\/bo$/);
+  assert.match(r.headers.get("location")!, /^https:\/\/x\.dev\/test\/bo\/[\w-]+\/export$/);
 });
 
 test("kurskartan renderas med ankare per nod", async () => {

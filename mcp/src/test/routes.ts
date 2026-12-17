@@ -4,6 +4,7 @@
 import { andraNyckel, likaSakert, testNyckel } from "../auth.ts";
 import { nextId, stamp } from "../server.ts";
 import type { Db } from "../sheets.ts";
+import { filnamn, lasSnapshot, snapshotMarkdown, snapshotSida } from "../export.ts";
 import { Ogiltigt, andra, bigFive, riasec, varden } from "./poang.ts";
 import { andraSida, meny, test } from "./sidor.ts";
 
@@ -22,6 +23,7 @@ export async function lankar(secret: string, origin: string, studentId: string) 
   return {
     test: `${origin}/test/${studentId}/${await testNyckel(secret, studentId)}`,
     andra: `${origin}/andra/${studentId}/${await andraNyckel(secret, studentId)}`,
+    export: `${origin}/test/${studentId}/${await testNyckel(secret, studentId)}/export`,
   };
 }
 
@@ -44,7 +46,7 @@ async function skrivRader(db: Db, studentId: string, falt: string, kalla: string
 export const TECKEN: Record<TestId, string> = { bigfive: "Öppenhet ", riasec: "Holland-kod ", varden: "Viktigaste värden" };
 
 export async function hanteraTest(
-  req: Request, delar: string[], secret: string, db: Db,
+  req: Request, delar: string[], secret: string, db: Db, karta = "",
 ): Promise<Response> {
   const url = new URL(req.url);
   const [typ, studentId, nyckel, del] = delar;
@@ -78,6 +80,21 @@ export async function hanteraTest(
     const gjort = TESTER.filter((t) => mina.some((r) => r["Text"].startsWith(TECKEN[t])));
     const { andra: andraUrl } = await lankar(secret, url.origin, studentId);
     return html(meny({ fornamn: namn, bas, andraUrl, gjort }));
+  }
+
+  if (del === "export" && req.method === "GET") {
+    const snap = await lasSnapshot(db, studentId, karta);
+    if (!snap) return saknas();
+    if (url.searchParams.get("format") === "md") {
+      return new Response(snapshotMarkdown(snap), {
+        headers: {
+          "content-type": "text/markdown; charset=utf-8",
+          "content-disposition": `attachment; filename="${filnamn(studentId, snap.tid)}"`,
+          "cache-control": "no-store",
+        },
+      });
+    }
+    return html(snapshotSida(snap, bas));
   }
 
   if (!(TESTER as readonly string[]).includes(del)) return saknas();

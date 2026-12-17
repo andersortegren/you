@@ -46,6 +46,9 @@ ${t("varden", "Värdekort", "20 kort, ca 10 min", "Vad ett jobb måste ge dig. D
 <h2>Andras bild</h2>
 <p>Skicka det här till din buddy och till en person utanför Berghs som har sett dig arbeta.</p>
 <blockquote id="m">${esc(medd)}</blockquote>
+<h2>Exportera</h2>
+<p>En snapshot av allt i din databas, med briefen först. Spara som PDF eller ladda ner som Markdown och bygg en presentation kring den.</p>
+<p><a class="knapp" href="${esc(o.bas)}/export">Öppna exporten</a></p>
 <p><button class="knapp ljus" onclick="navigator.clipboard.writeText(document.getElementById('m').innerText).then(()=>this.textContent='Kopierat')">Kopiera meddelandet</button></p>`,
   );
 }

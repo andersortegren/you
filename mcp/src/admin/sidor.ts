@@ -8,7 +8,7 @@ export interface Lankar {
   mcp: string;
   test: string;
   andra: string;
-  brief: string; // briefsidan för studenten (src/brief.ts)
+  export: string; // studentens export (src/export.ts), briefen först
 }
 
 const CSS = `
@@ -112,8 +112,8 @@ function legend(): string {
 
 // ---------- Översikt ----------
 
-export function oversikt(o: { bas: string; data: Data; lagen: StudentLage[]; nu: Date; ville: string }): string {
-  const { bas, data, lagen, nu, ville } = o;
+export function oversikt(o: { bas: string; data: Data; lagen: StudentLage[]; nu: Date }): string {
+  const { bas, data, lagen, nu } = o;
   const vecka = new Date(nu.getTime() - 7 * 86400000);
   const aktiva = lagen.filter((l) => l.senast && new Date(l.senast.replace(" ", "T") + ":00+01:00") >= vecka).length;
   const oppna = data.ledtradar.filter((l) => l.status === "förslag").length;
@@ -130,7 +130,7 @@ export function oversikt(o: { bas: string; data: Data; lagen: StudentLage[]; nu:
       const celler = l.canvasar
         .map(
           (c) => `<td class="n" data-v="${NIVA_ORDNING[c.niva] * 1000 + c.antal}" title="${esc(c.canvas.namn)}: ${c.antal} svar i ${c.tackta} av ${c.canvas.falt.length} fält, ${c.niva}">
-<a href="${c.canvas.id === "projekt.brief" ? `${esc(ville)}/${esc(s.id)}" target="_blank` : `${bas}/student/${esc(s.id)}#${esc(c.canvas.id)}`}" style="text-decoration:none"><span class="cell ${c.niva}">${c.antal}</span>${c.oppnaLedtradar ? `<span class="pil">◆${c.oppnaLedtradar}</span>` : ""}</a></td>`,
+<a href="${bas}/student/${esc(s.id)}${c.canvas.id === "projekt.brief" ? `/brief" target="_blank` : `#${esc(c.canvas.id)}`}" style="text-decoration:none"><span class="cell ${c.niva}">${c.antal}</span>${c.oppnaLedtradar ? `<span class="pil">◆${c.oppnaLedtradar}</span>` : ""}</a></td>`,
         )
         .join("");
       const t = l.tester;
@@ -230,7 +230,7 @@ ${lt.map((x) => `<div class="lt" style="margin-top:6px">◆ Ledtråd: ${esc(x.te
     "",
     `<p class="liten ej-print"><a href="${bas}">← Översikt</a></p>
 <h1>${esc(s.namn)}</h1><p class="lead">${esc(s.id)}${s.grupp ? " · " + esc(s.grupp) : ""}${s.inriktning ? " · " + esc(s.inriktning) : ""} · senast aktiv ${sedan(l.senast, nu)}${l.senast ? ` (${esc(l.senast)})` : ""}</p>
-<div class="chips ej-print"><a class="knapp" href="${esc(lankar.brief)}" target="_blank" rel="noopener">Briefen (${l.brief.fyllda}/${l.brief.av})</a>
+<div class="chips ej-print"><a class="knapp" href="${esc(lankar.export)}" target="_blank" rel="noopener">Export med briefen (${l.brief.fyllda}/${l.brief.av})</a>
 <button class="knapp ljus" data-kopiera="${esc(lankar.mcp)}">Kopiera MCP-länk</button>${knapp(lankar.test, "Testsida")}
 <button class="knapp ljus" data-kopiera="${esc(lankar.andra)}">Kopiera Andras bild-länk</button>${s.figjam ? knapp(s.figjam, "FigJam") : ""}</div>
 <div class="grid2"><div>
@@ -353,7 +353,7 @@ export function lankSida(o: { bas: string; rader: (Lankar & { id: string; namn: 
     .map(
       (r) => `<tr data-grupp="${esc(r.grupp)}" data-sok="${esc((r.namn + " " + r.id).toLowerCase())}"><td><a href="${bas}/student/${esc(r.id)}"><b>${esc(r.namn)}</b></a><br><span class="liten">${esc(r.id)}</span></td>
 <td>${kop(r.mcp)}</td><td><a class="knapp ljus" href="${esc(r.test)}" target="_blank" rel="noopener">Öppna</a> ${kop(r.test)}</td><td><a class="knapp ljus" href="${esc(r.andra)}" target="_blank" rel="noopener">Öppna</a> ${kop(r.andra)}</td>
-<td><a class="knapp ljus" href="${esc(r.brief)}" target="_blank" rel="noopener">Öppna</a></td></tr>`,
+<td><a class="knapp ljus" href="${esc(r.export)}" target="_blank" rel="noopener">Öppna</a></td></tr>`,
     )
     .join("");
   return sida(
@@ -362,6 +362,6 @@ export function lankSida(o: { bas: string; rader: (Lankar & { id: string; namn: 
     "lankar",
     `<h1>Länkar</h1><p class="lead">${rader.length} studenter. Dela inte den här sidan, den ger åtkomst till allas länkar.</p>
 <div class="chips"><input type="search" id="sok" placeholder="Sök student …"><a class="chip" href="${bas}?format=tsv">Som tabbseparerad text</a></div>
-<table><thead><tr><th>Student</th><th>MCP (Claude/ChatGPT)</th><th>Testsida</th><th>Andras bild</th><th>Brief</th></tr></thead><tbody>${tr}</tbody></table>`,
+<table><thead><tr><th>Student</th><th>MCP (Claude/ChatGPT)</th><th>Testsida</th><th>Andras bild</th><th>Export</th></tr></thead><tbody>${tr}</tbody></table>`,
   );
 }

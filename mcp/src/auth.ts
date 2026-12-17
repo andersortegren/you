@@ -34,8 +34,3 @@ export async function testNyckel(secret: string, studentId: string): Promise<str
 export async function andraNyckel(secret: string, studentId: string): Promise<string> {
   return (await hmac(secret, `andra:${studentId}`)).slice(0, 24);
 }
-
-// Villes länk till briefsidorna. En nyckel för hela klassen, ger bara läsrätt till briefen.
-export async function villeNyckel(secret: string): Promise<string> {
-  return (await hmac(secret, "ville")).slice(0, 24);
-}
