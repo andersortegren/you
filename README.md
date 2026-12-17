@@ -9,10 +9,8 @@ Kursen You på Berghs, i tre lager med varsin källa:
 ## Övrigt i repot
 - `start/`: paketet till studenter: startguide, projektinstruktion för Claude och pilotplan.
 - `mcp/`: MCP-servern (Cloudflare Worker) som ger Claude och ChatGPT kurskartan och databasen.
-- `frontend/`: tidigt test, artifact-frontenden "You canvasar" och Apps Script mot det gamla arket "You". Används inte av studenterna.
-- `studenter/`: påhittad teststudent (Alex Exempel) från tidigt test.
 - `logg.md`: ändringslogg.
-- `arkiv/`: `kurs.yaml` och `seed.py`, den första kursdefinitionen som fyllde Sheet och byggde första FigJam-tavlan. Underhålls inte längre (2026-12-16). Behövs kursstrukturen som fil, exportera Fält-fliken i stället.
+- `arkiv/`: sådant som inte används längre (sedan 2026-12-16/17): `kurs.yaml` och `seed.py` (första kursdefinitionen; behövs strukturen som fil, exportera Fält-fliken), `frontend/` (artifact-frontenden "You canvasar" och Apps Script mot det gamla arket, nu "ARKIV · You"), `studenter/` (påhittade teststudenten Alex Exempel).
 
 ## Ändra kursen
 Beslut → ändra Fält-fliken i Sheet (struktur) och/eller `kurs-karta.md` (logik) → generera om FigJam-vyer vid behov.
