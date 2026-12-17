@@ -129,6 +129,15 @@ export function hemSida(o: {
 <p class="lead">Det här är din startsida för You. Spara den som bokmärke och dela den inte, den innehåller din personliga You-länk.</p>
 <details id="komIgang" open><summary><h2 style="display:inline">Kom igång</h2> <span class="liten" id="komStatus">Gör det här en gång, ca 10 minuter.</span></summary>
 ${kom}</details>
+<h2>Bra att säga till din AI</h2>
+<div class="kort"><ul class="fraser">
+<li><b>Starta You</b>: läser kursen och dina svar, synkar tavlan och föreslår var ni börjar.</li>
+<li><b>Synka tavlan</b>: jämför din FigJam med databasen, till exempel om du har kopierat lappar eller skrivit egna.</li>
+<li><b>Läs in mina lappar</b>: tar in det du har skrivit för hand på tavlan.</li>
+<li><b>Det här är fel</b> eller <b>ta bort</b>: rättar eller tar bort ett svar. Inget försvinner på riktigt.</li>
+<li><b>Den här delen är klar</b>: du bestämmer själv när en del räcker, ett enda bra svar kan vara nog.</li>
+<li><b>Synpunkt</b>: skickar det du säger till lärarna.</li>
+<li><b>Paus</b>: sammanfattar och säger var ni börjar nästa gång.</li></ul></div>
 <h2>Mina länkar</h2>
 <div id="minFigjam">${figjamLank}</div>
 <h2>Personlighetstester</h2>

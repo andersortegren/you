@@ -131,6 +131,13 @@ test("startsidan visar MCP-länk, instruktion och sparar FigJam", async () => {
   assert.ok(sidan.includes(`https://x.dev/mcp/pilot/${await studentNyckel("hemlis", "pilot")}`));
   assert.ok(sidan.includes(`https://x.dev/test/pilot/${await testNyckel("hemlis", "pilot")}/bigfive`));
   assert.ok(sidan.includes("Du hjälper mig.") && !sidan.includes("Lärarnotis"));
+  assert.match(sidan, /Bra att säga till din AI[\s\S]*Synka tavlan[\s\S]*Den här delen är klar/);
+  // Synpunkt från startsidan hamnar i Synpunkter med Källa sida.
+  (db.tabs as any).Synpunkter = { header: ["synpunkt_id", "student_id", "Typ", "Text", "Källa", "Skapad", "Status"], rows: [] };
+  const syn = (b: unknown) => hantera(req(`/hem/pilot/${nyckel}/synpunkt`, b), env, db, "", new Date(), md);
+  assert.equal((await syn({ text: " " })).status, 400);
+  assert.equal((await syn({ text: "Steg 2 var otydligt", typ: "fel" })).status, 200);
+  assert.deepEqual((db.tabs as any).Synpunkter.rows[0].slice(0, 5), ["pilot-S0001", "pilot", "fel", "Steg 2 var otydligt", "sida"]);
   const post = (figjam: string) => hantera(req(`/hem/pilot/${nyckel}/figjam`, { figjam }), env, db, "", new Date(), md);
   assert.equal((await post("hej")).status, 400);
   assert.equal((await post("https://www.figma.com/board/Y6boUJFeCkToHkfPQhsYGe/You-pilot")).status, 400);

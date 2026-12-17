@@ -10,7 +10,7 @@ const data = (o: unknown) => JSON.stringify(o).replace(/</g, "\\u003c");
 const CSS = `
 *{box-sizing:border-box}body{margin:0;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1e1e1e;background:#fbf7ec}
 main{max-width:720px;margin:0 auto;padding:32px 20px 80px}h1{font-size:32px;margin:0 0 8px}h2{font-size:20px;margin:32px 0 8px}
-p.lead{color:#555;margin:0 0 24px}.kort{background:#fff;border-radius:12px;padding:16px 18px;margin:0 0 12px;box-shadow:0 1px 2px #0001}
+p.lead{color:#555;margin:0 0 24px}ul.fraser{margin:0;padding-left:18px}ul.fraser li{margin:4px 0}.kort{background:#fff;border-radius:12px;padding:16px 18px;margin:0 0 12px;box-shadow:0 1px 2px #0001}
 .q{font-weight:600;margin:0 0 10px}.skala{display:flex;gap:6px;flex-wrap:wrap}
 .skala button{flex:1 1 0;min-width:96px;padding:10px 6px;border:1px solid #d9d2c0;background:#fff;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
 .skala button.vald{background:#1e1e1e;color:#fff;border-color:#1e1e1e}
