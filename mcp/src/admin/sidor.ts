@@ -88,7 +88,7 @@ document.querySelectorAll(".chip[data-grupp]").forEach(c=>c.addEventListener("cl
 document.querySelector("#sok")?.addEventListener("input",filtrera);
 const visa=()=>{const d=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView()}};addEventListener("hashchange",visa);visa();`;
 
-type Flik = "oversikt" | "aktivitet" | "kurs" | "karta" | "synk" | "lankar" | "synpunkter" | "backup" | "";
+type Flik = "oversikt" | "aktivitet" | "kurs" | "karta" | "synk" | "lankar" | "synpunkter" | "backup" | "backlogg" | "";
 
 // Lärarvyn visar "Logga ut" när man är inloggad (bas = /larare), inte på den gamla hemliga länken.
 export function sida(titel: string, bas: string, flik: Flik, kropp: string, fast = false): string {
@@ -96,7 +96,7 @@ export function sida(titel: string, bas: string, flik: Flik, kropp: string, fast
   const ut = bas === "/larare" ? `<a href="/larare/logga-ut" style="margin-left:auto;color:#aaa;font-size:13px">Logga ut</a>` : "";
   return `<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${esc(titel)} · You lärare</title><style>${CSS}</style></head><body${fast ? ' class="fast"' : ""}>
-<header><div class="in"><b>You · lärare</b><nav>${l("oversikt", "", "Översikt")}${l("aktivitet", "/aktivitet", "Aktivitet")}${l("kurs", "/kurs", "Kursen")}${l("karta", "/karta", "Kurskartan")}${l("synpunkter", "/synpunkter", "Synpunkter")}${l("synk", "/synk", "Synk")}${l("backup", "/backup", "Backup")}${l("lankar", "/lankar", "Länkar")}</nav>${ut}</div></header>
+<header><div class="in"><b>You · lärare</b><nav>${l("oversikt", "", "Översikt")}${l("aktivitet", "/aktivitet", "Aktivitet")}${l("kurs", "/kurs", "Kursen")}${l("karta", "/karta", "Kurskartan")}${l("synpunkter", "/synpunkter", "Synpunkter")}${l("backlogg", "/backlogg", "Backlogg")}${l("synk", "/synk", "Synk")}${l("backup", "/backup", "Backup")}${l("lankar", "/lankar", "Länkar")}</nav>${ut}</div></header>
 <main>${kropp}</main><script>${JS}</script></body></html>`;
 }
 

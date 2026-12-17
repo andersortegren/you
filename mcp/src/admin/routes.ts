@@ -9,14 +9,16 @@
 //   /synpunkter           testarnas och studenternas synpunkter
 //   /synk                 kontroll av att flikarna hänger ihop
 //   /backup               nattliga backuper (KV), ladda ner, ta en nu (POST)
+//   /backlogg             gemensam att-göra-lista (fliken Backlogg), lägga till och bocka av (POST)
 //   /lankar               alla studenters länkar
-// Allt utom inloggningen och POST /backup är bara läsning.
+// Allt utom inloggningen, POST /backup och POST /backlogg är bara läsning.
 
 import { likaSakert, studentNyckel } from "../auth.ts";
 import { hamtaBackup, listaBackuper, taBackup, type BackupKv, type HelaArket } from "../backup.ts";
 import type { Db } from "../sheets.ts";
 import { lankar } from "../test/routes.ts";
 import { aktivitet, kontroll, lage, lasAllt } from "./data.ts";
+import { andraBacklogg, backloggSida, lasBacklogg } from "./backlogg.ts";
 import { anvandare, inloggad, provaInloggning, rensaCookie, skapaCookie, type Las } from "./inlogg.ts";
 import {
   aktivitetSida, backupSida, kartaSida, kursSida, lankSida, loggaInSida, oversikt, oversiktCsv, studentSida, synkSida, synpunktSida,
@@ -50,7 +52,7 @@ export async function hanteraLarare(
   // Gamla hemliga länken
   if (delar[1] && likaSakert(delar[1], env.LINK_SECRET)) {
     if (medInlogg) return till("/larare/" + delar.slice(2).join("/"));
-    return visa(req, delar.slice(2), `/larare/${delar[1]}`, env, db, karta, nu);
+    return visa(req, delar.slice(2), `/larare/${delar[1]}`, env, db, karta, nu, "");
   }
   if (!medInlogg) return svar("Fel nyckel", "text/plain", 403);
 
@@ -66,14 +68,15 @@ export async function hanteraLarare(
     return svar(loggaInSida({}));
   }
   if (delar[1] === "logga-ut") return till("/larare/logga-in", { "set-cookie": rensaCookie });
-  if (!(await inloggad(req, env.LINK_SECRET, anv, nu))) {
+  const vem = await inloggad(req, env.LINK_SECRET, anv, nu);
+  if (!vem) {
     return req.method === "GET" ? till("/larare/logga-in") : svar("Inte inloggad", "text/plain", 401);
   }
-  return visa(req, delar.slice(1), "/larare", env, db, karta, nu);
+  return visa(req, delar.slice(1), "/larare", env, db, karta, nu, vem);
 }
 
 async function visa(
-  req: Request, delar: string[], bas: string, env: LarareEnv, db: Db, karta: string, nu: Date,
+  req: Request, delar: string[], bas: string, env: LarareEnv, db: Db, karta: string, nu: Date, vem: string,
 ): Promise<Response> {
   const [sida, id, under] = delar;
   const url = new URL(req.url);
@@ -94,6 +97,19 @@ async function visa(
       return svar(innehall, "application/json", 200, { "content-disposition": `attachment; filename="${fil}"` });
     }
     return svar(backupSida({ bas, lista: kv ? await listaBackuper(kv) : [], har: !!kv && "allt" in db, sheetUrl }));
+  }
+
+  if (sida === "backlogg" && delar.length === 1) {
+    let meddelande: { ok?: string; fel?: string } | undefined;
+    if (req.method === "POST") {
+      meddelande = await andraBacklogg(db, await req.formData(), vem, nu);
+      // Efter en lyckad ändring: tillbaka till sidan, så att uppdatera inte skickar formuläret igen.
+      if (meddelande.ok) return till(`${bas}/backlogg?ok=${encodeURIComponent(meddelande.ok)}`);
+    } else if (req.method !== "GET") return svar("Okänd metod", "text/plain", 405);
+    const ok = url.searchParams.get("ok");
+    if (!meddelande && ok) meddelande = { ok: ok.slice(0, 80) };
+    const { finns, punkter } = await lasBacklogg(db);
+    return svar(backloggSida({ bas, finns, punkter, sheetUrl, meddelande }), "text/html", meddelande?.fel ? 400 : 200);
   }
 
   if (req.method !== "GET") return svar("Bara läsning", "text/plain", 405);
