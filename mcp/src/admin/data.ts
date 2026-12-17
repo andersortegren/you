@@ -184,43 +184,6 @@ export function lage(d: Data, s: Student): StudentLage {
   };
 }
 
-// ---------- Briefen ----------
-
-/** Var underlaget i briefens första rad hämtas (kurskartan, projekt.brief). Första fältet med svar vinner. */
-export const UNDERLAG: Record<string, string[]> = {
-  "projekt.brief.vem": ["who.me.rotpassion", "who.me.drivkrafter"],
-  "projekt.brief.arbetsplats": ["what.target.topp3"],
-  "projekt.brief.roll": ["what.target.roll", "what.target.riktning"],
-  "projekt.brief.forvantningar": ["what.target.forvantningar"],
-  "projekt.brief.lucka": ["what.portfolio.saknas"],
-};
-
-export interface BriefRad {
-  falt: Falt;
-  svar: Svar[];
-  underlag: { falt: Falt; svar: Svar[] } | null; // bara när fältet själv saknar svar
-}
-
-export function brief(d: Data, l: StudentLage): BriefRad[] {
-  const c = d.canvasar.find((c) => c.id === "projekt.brief");
-  if (!c) return [];
-  return c.falt.map((f) => {
-    const svar = l.svar.filter((r) => r.falt === f.id);
-    let underlag: BriefRad["underlag"] = null;
-    if (!svar.length) {
-      for (const k of UNDERLAG[f.id] ?? []) {
-        const s = l.svar.filter((r) => r.falt === k);
-        const kf = d.allaFalt.get(k);
-        if (s.length && kf) {
-          underlag = { falt: kf, svar: s };
-          break;
-        }
-      }
-    }
-    return { falt: f, svar, underlag };
-  });
-}
-
 // ---------- Synkkontroll ----------
 
 export interface Avvikelse {

@@ -32,11 +32,15 @@ Prompten `intervju` startar ett samtal (syns som snabbkommando i Claude).
   - **Översikt**: alla studenter × canvasar med antal svar och uppskattad mättnad (tom/låg/mellan/hög på mängd och
     spridning över fälten, inte kvalitet), öppna ledtrådar, tester, filter på grupp, sök, sortering och CSV (`?format=csv`).
   - **Student** (`/student/<id>`): alla svar per canvas och fält med källa och datum, ledtrådar, tester och länkar.
-  - **Brief** (`/student/<id>/brief`): Kravspec-briefen till Ville, utskrivbar och kopierbar som text. Tomma fält i
-    rad 1 visar underlaget från Me/Target/Portfolio (som i kurskartan), markerat som inte bekräftat.
   - **Aktivitet**, **Kursen** (hur många som svarat per fält), **Synk** (id:n, fält och ledtrådar som inte hänger ihop)
-    och **Länkar** (den gamla lärarlistan; `?format=tsv` på översikten ger den som text).
+    och **Länkar** (alla länkar inklusive Villes; `?format=tsv` på översikten ger dem som text).
+  - Studentsidan och översiktens Brief-kolumn länkar till Villes briefsida för studenten.
   - Förhandsvisning utan databas: `node --experimental-strip-types scripts/forhandsvisning.ts /tmp/vy` skriver sidorna med demodata.
+- Ville (briefen): `https://<worker>/ville/<villenyckel>` visar alla studenters kreativa brief (`projekt.brief.*`) med hur mycket
+  som är ifyllt och "En mening till Ville". `/ville/<villenyckel>/<student_id>` är en students brief, utskriftsvänlig
+  (Skriv ut → Spara som PDF). `?format=md` ger samma sak som Markdown (en student eller alla), att klistra in i Google Docs eller mejl.
+  Villenyckeln räknas fram ur `LINK_SECRET` och ger bara läsrätt till briefen. Tomma underlagsfält (vem, arbetsplats, roll,
+  förväntningar, lucka) visar svaren från kursen märkta "inte bekräftat i briefen ännu". Sidan läser databasen live, ingen export behövs.
 
 ## Driftsättning
 

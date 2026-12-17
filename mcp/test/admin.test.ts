@@ -28,9 +28,8 @@ test("lärarvyn kräver nyckeln och är bara läsning", async () => {
 test("alla sidor renderas", async () => {
   const db = demoDb();
   const sidor: [string, RegExp][] = [
-    ["", /Översikt[\s\S]*Ada Berg[\s\S]*student\/ada\/brief/],
+    ["", /Översikt[\s\S]*Ada Berg[\s\S]*\/ville\/[\w-]+\/ada/],
     ["/student/ada", /Ada Berg[\s\S]*Kopiera MCP-länk[\s\S]*Me Canvas/],
-    ["/student/ada/brief", /Kreativ brief · Ada Berg/],
     ["/aktivitet", /Aktivitet/],
     ["/kurs", /9\.9 \(test\)[\s\S]*Target Canvas/],
     ["/synk", /Synkkontroll/],
@@ -42,7 +41,7 @@ test("alla sidor renderas", async () => {
     assert.match(await r.text(), re, p);
   }
   const tsv = await (await hantera(get("/larare/hemlis?format=tsv"), env, db, karta)).text();
-  assert.match(tsv, /^student_id\tNamn\tMCP\tTest\tAndras bild\npilot\t/);
+  assert.match(tsv, /^student_id\tNamn\tMCP\tTest\tAndras bild\tBrief\npilot\t/);
   const csv = await (await hantera(get("/larare/hemlis?format=csv"), env, db, karta)).text();
   assert.match(csv, /"student_id";"Namn"/);
 });
@@ -73,11 +72,10 @@ test("synkkontrollen hittar avvikelser", async () => {
   for (const t of ["Dubblett-id", "Okänt fält", "Okänd student", "Tom text", "Från-svar finns inte", "Bekräftad utan svar"]) assert.ok(typer.has(t), t);
 });
 
-test("briefen använder underlag när fältet är tomt", async () => {
-  const db = demoDb();
-  db.tabs.Svar.rows.push(["bo-0900", "bo", "what.target.topp3", "Studio X", "", "", "claude", "2026-12-17 10:00", ""]);
-  db.tabs.Svar.rows.push(["bo-0901", "bo", "projekt.brief.roll", "Junior AD", "", "", "claude", "2026-12-17 10:00", ""]);
-  const h = await (await hantera(get("/larare/hemlis/student/bo/brief"), env, db, karta)).text();
-  assert.match(h, /Underlag, inte bekräftat[^<]*\(från Topp 3\)[\s\S]*Studio X/);
-  assert.match(h, /Junior AD/);
+test("briefen skickar vidare till Villes sida", async () => {
+  const r = await hantera(get("/larare/hemlis/student/bo/brief"), env, demoDb(), karta);
+  assert.equal(r.status, 302);
+  assert.match(r.headers.get("location")!, /^https:\/\/x\.dev\/ville\/[\w-]+\/bo$/);
+  const h = await (await hantera(get("/larare/hemlis/lankar"), env, demoDb(), karta)).text();
+  assert.match(h, /Villes länk/);
 });

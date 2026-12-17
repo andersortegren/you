@@ -1,17 +1,17 @@
 // /larare/<LINK_SECRET>[/…]: lärarvyn. Bara läsning, allt hämtas ur databasen vid varje sidvisning.
 //   (tom)                 översikt per student och canvas (?format=tsv: länklistan som text, ?format=csv: översikten)
 //   /student/<id>         en students svar, ledtrådar och tester
-//   /student/<id>/brief   briefen till Ville, utskrivbar
+//   /student/<id>/brief   skickar vidare till Villes briefsida för studenten (src/brief.ts)
 //   /aktivitet            senaste raderna i databasen
 //   /kurs                 canvasar och fält, hur många som svarat
 //   /synk                 kontroll av att flikarna hänger ihop
 //   /lankar               alla studenters länkar
 
-import { likaSakert, studentNyckel } from "../auth.ts";
+import { likaSakert, studentNyckel, villeNyckel } from "../auth.ts";
 import type { Db } from "../sheets.ts";
 import { lankar } from "../test/routes.ts";
-import { aktivitet, brief, kontroll, lage, lasAllt } from "./data.ts";
-import { aktivitetSida, briefSida, kursSida, lankSida, oversikt, oversiktCsv, studentSida, synkSida } from "./sidor.ts";
+import { aktivitet, kontroll, lage, lasAllt } from "./data.ts";
+import { aktivitetSida, kursSida, lankSida, oversikt, oversiktCsv, studentSida, synkSida } from "./sidor.ts";
 
 const svar = (body: string, typ = "text/html", status = 200, extra: Record<string, string> = {}) =>
   new Response(body, {
@@ -31,9 +31,11 @@ export async function hanteraLarare(
   if (req.method !== "GET") return svar("Bara läsning", "text/plain", 405);
   const url = new URL(req.url);
   const bas = `/larare/${nyckel}`;
+  const ville = `${url.origin}/ville/${await villeNyckel(env.LINK_SECRET)}`;
   const alla = async (s: { id: string }) => ({
     mcp: `${url.origin}/mcp/${s.id}/${await studentNyckel(env.LINK_SECRET, s.id)}`,
     ...(await lankar(env.LINK_SECRET, url.origin, s.id)),
+    brief: `${ville}/${s.id}`,
   });
 
   const data = await lasAllt(db);
@@ -44,24 +46,22 @@ export async function hanteraLarare(
     if (format === "tsv") {
       const rader = await Promise.all(data.studenter.map(async (s) => ({ ...s, ...(await alla(s)) })));
       return svar(
-        "student_id\tNamn\tMCP\tTest\tAndras bild\n" + rader.map((r) => [r.id, r.namn, r.mcp, r.test, r.andra].join("\t")).join("\n") + "\n",
+        "student_id\tNamn\tMCP\tTest\tAndras bild\tBrief\n" +
+          rader.map((r) => [r.id, r.namn, r.mcp, r.test, r.andra, r.brief].join("\t")).join("\n") + "\n",
         "text/plain",
       );
     }
     if (format === "csv") {
       return svar(oversiktCsv(data, lagen()), "text/csv", 200, { "content-disposition": 'attachment; filename="you-oversikt.csv"' });
     }
-    return svar(oversikt({ bas, data, lagen: lagen(), nu }));
+    return svar(oversikt({ bas, data, lagen: lagen(), nu, ville }));
   }
 
   if (sida === "student" && id && delar.length <= 5) {
     const s = data.studenter.find((x) => x.id === id);
     if (!s) return svar("Okänd student", "text/plain", 404);
     const l = lage(data, s);
-    if (under === "brief") {
-      const nuText = nu.toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", hour12: false }).slice(0, 16);
-      return svar(briefSida({ bas, s, rader: brief(data, l), nu: nuText }));
-    }
+    if (under === "brief") return Response.redirect(`${ville}/${s.id}`, 302);
     if (under) return svar("Okänd sida", "text/plain", 404);
     return svar(studentSida({ bas, data, l, lankar: await alla(s), nu }));
   }
@@ -76,7 +76,7 @@ export async function hanteraLarare(
   }
   if (sida === "lankar") {
     const rader = await Promise.all(data.studenter.map(async (s) => ({ id: s.id, namn: s.namn, grupp: s.grupp, ...(await alla(s)) })));
-    return svar(lankSida({ bas, rader }));
+    return svar(lankSida({ bas, rader, ville }));
   }
   return svar("Okänd sida", "text/plain", 404);
 }
