@@ -28,7 +28,15 @@ Prompten `intervju` startar ett samtal (syns som snabbkommando i Claude).
   och tre öppna frågor, skrivs till `who.me.andras-bild` med Källa `andra`. Namnet på den som svarar sparas inte.
 - Test- och andranyckeln är egna HMAC-nycklar, så en delad testlänk ger inte åtkomst till MCP:n.
   Frågorna ligger i `src/test/` (svensk Big Five från `@alheimsins/b5-johnson-120-ipip-neo-pi-r`, MIT).
-- Lärare: `https://<worker>/larare/<LINK_SECRET>` listar alla studenter i Studenter-fliken med MCP-, test- och Andras bild-länkar.
+- Lärare: `https://<worker>/larare/<LINK_SECRET>` är lärarvyn (bara läsning, `src/admin/`):
+  - **Översikt**: alla studenter × canvasar med antal svar och uppskattad mättnad (tom/låg/mellan/hög på mängd och
+    spridning över fälten, inte kvalitet), öppna ledtrådar, tester, filter på grupp, sök, sortering och CSV (`?format=csv`).
+  - **Student** (`/student/<id>`): alla svar per canvas och fält med källa och datum, ledtrådar, tester och länkar.
+  - **Brief** (`/student/<id>/brief`): Kravspec-briefen till Ville, utskrivbar och kopierbar som text. Tomma fält i
+    rad 1 visar underlaget från Me/Target/Portfolio (som i kurskartan), markerat som inte bekräftat.
+  - **Aktivitet**, **Kursen** (hur många som svarat per fält), **Synk** (id:n, fält och ledtrådar som inte hänger ihop)
+    och **Länkar** (den gamla lärarlistan; `?format=tsv` på översikten ger den som text).
+  - Förhandsvisning utan databas: `node --experimental-strip-types scripts/forhandsvisning.ts /tmp/vy` skriver sidorna med demodata.
 
 ## Driftsättning
 
