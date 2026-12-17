@@ -80,7 +80,6 @@ test("briefen: översikt, en student och markdown", async () => {
 test("lärarlistan har Villes länk och briefkolumn", async () => {
   const vk = await villeNyckel("hemlis");
   const l = await (await get("/larare/hemlis/lankar")).text();
-  assert.ok(l.includes(`/ville/${vk}"`));
   assert.ok(l.includes(`/ville/${vk}/pilot`));
   const tsv = await (await get("/larare/hemlis?format=tsv")).text();
   assert.match(tsv.split("\n")[0], /\tBrief$/);

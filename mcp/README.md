@@ -33,8 +33,8 @@ Prompten `intervju` startar ett samtal (syns som snabbkommando i Claude).
     spridning över fälten, inte kvalitet), öppna ledtrådar, tester, filter på grupp, sök, sortering och CSV (`?format=csv`).
   - **Student** (`/student/<id>`): alla svar per canvas och fält med källa och datum, ledtrådar, tester och länkar.
   - **Aktivitet**, **Kursen** (hur många som svarat per fält), **Synk** (id:n, fält och ledtrådar som inte hänger ihop)
-    **Kurskartan** (kurs-karta.md som läsbar sida med innehållsförteckning och ankare per nod, länkad från Kursen och studentsidan) och **Länkar** (alla länkar inklusive Villes; `?format=tsv` på översikten ger dem som text).
-  - Studentsidan och översiktens Brief-kolumn länkar till Villes briefsida för studenten.
+    **Kurskartan** (kurs-karta.md som läsbar sida med innehållsförteckning och ankare per nod, länkad från Kursen och studentsidan) och **Länkar** (alla studenters länkar och briefen; `?format=tsv` på översikten ger dem som text).
+  - Studentsidan och översiktens Brief-kolumn länkar till briefsidan för studenten (`/ville/…`, se nedan).
   - Förhandsvisning utan databas: `node --experimental-strip-types scripts/forhandsvisning.ts /tmp/vy` skriver sidorna med demodata.
 - Ville (briefen): `https://<worker>/ville/<villenyckel>` visar alla studenters kreativa brief (`projekt.brief.*`) med hur mycket
   som är ifyllt och "En mening till Ville". `/ville/<villenyckel>/<student_id>` är en students brief, utskriftsvänlig

@@ -8,7 +8,7 @@ export interface Lankar {
   mcp: string;
   test: string;
   andra: string;
-  brief: string; // Villes briefsida för studenten
+  brief: string; // briefsidan för studenten (src/brief.ts)
 }
 
 const CSS = `
@@ -230,7 +230,7 @@ ${lt.map((x) => `<div class="lt" style="margin-top:6px">◆ Ledtråd: ${esc(x.te
     "",
     `<p class="liten ej-print"><a href="${bas}">← Översikt</a></p>
 <h1>${esc(s.namn)}</h1><p class="lead">${esc(s.id)}${s.grupp ? " · " + esc(s.grupp) : ""}${s.inriktning ? " · " + esc(s.inriktning) : ""} · senast aktiv ${sedan(l.senast, nu)}${l.senast ? ` (${esc(l.senast)})` : ""}</p>
-<div class="chips ej-print"><a class="knapp" href="${esc(lankar.brief)}" target="_blank" rel="noopener">Briefen, Villes vy (${l.brief.fyllda}/${l.brief.av})</a>
+<div class="chips ej-print"><a class="knapp" href="${esc(lankar.brief)}" target="_blank" rel="noopener">Briefen (${l.brief.fyllda}/${l.brief.av})</a>
 <button class="knapp ljus" data-kopiera="${esc(lankar.mcp)}">Kopiera MCP-länk</button>${knapp(lankar.test, "Testsida")}
 <button class="knapp ljus" data-kopiera="${esc(lankar.andra)}">Kopiera Andras bild-länk</button>${s.figjam ? knapp(s.figjam, "FigJam") : ""}</div>
 <div class="grid2"><div>
@@ -346,8 +346,8 @@ ${avv.length ? `<p><b>${avv.length} avvikelser.</b></p>${lista}` : `<div class="
 
 // ---------- Länkar (gamla lärarlistan, inne i navigeringen) ----------
 
-export function lankSida(o: { bas: string; rader: (Lankar & { id: string; namn: string; grupp: string })[]; ville: string }): string {
-  const { bas, rader, ville } = o;
+export function lankSida(o: { bas: string; rader: (Lankar & { id: string; namn: string; grupp: string })[] }): string {
+  const { bas, rader } = o;
   const kop = (u: string) => `<button class="knapp ljus" data-kopiera="${esc(u)}">Kopiera</button>`;
   const tr = rader
     .map(
@@ -361,8 +361,6 @@ export function lankSida(o: { bas: string; rader: (Lankar & { id: string; namn: 
     bas,
     "lankar",
     `<h1>Länkar</h1><p class="lead">${rader.length} studenter. Dela inte den här sidan, den ger åtkomst till allas länkar.</p>
-<div class="ruta"><b>Villes länk till briefen</b><p class="liten">Ge den här länken till Ville. Den visar alla studenters briefer (bara läsning) och ger inte åtkomst till något annat.</p>
-<a class="knapp" href="${esc(ville)}" target="_blank" rel="noopener">Öppna</a> <button class="knapp ljus" data-kopiera="${esc(ville)}">Kopiera</button></div>
 <div class="chips"><input type="search" id="sok" placeholder="Sök student …"><a class="chip" href="${bas}?format=tsv">Som tabbseparerad text</a></div>
 <table><thead><tr><th>Student</th><th>MCP (Claude/ChatGPT)</th><th>Testsida</th><th>Andras bild</th><th>Brief</th></tr></thead><tbody>${tr}</tbody></table>`,
   );

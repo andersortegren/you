@@ -79,7 +79,7 @@ export async function hanteraLarare(
   }
   if (sida === "lankar") {
     const rader = await Promise.all(data.studenter.map(async (s) => ({ id: s.id, namn: s.namn, grupp: s.grupp, ...(await alla(s)) })));
-    return svar(lankSida({ bas, rader, ville }));
+    return svar(lankSida({ bas, rader }));
   }
   return svar("Okänd sida", "text/plain", 404);
 }

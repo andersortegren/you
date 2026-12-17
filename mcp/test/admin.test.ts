@@ -77,8 +77,6 @@ test("briefen skickar vidare till Villes sida", async () => {
   const r = await hantera(get("/larare/hemlis/student/bo/brief"), env, demoDb(), karta);
   assert.equal(r.status, 302);
   assert.match(r.headers.get("location")!, /^https:\/\/x\.dev\/ville\/[\w-]+\/bo$/);
-  const h = await (await hantera(get("/larare/hemlis/lankar"), env, demoDb(), karta)).text();
-  assert.match(h, /Villes länk/);
 });
 
 test("kurskartan renderas med ankare per nod", async () => {
