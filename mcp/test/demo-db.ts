@@ -106,5 +106,12 @@ export function demoDb(): DemoDb {
       rows: [["ada-S0001", "ada", "fel", "Connectorn hittade inte min FigJam", "claude", "2026-12-17 09:12", "ny"], ["bo-S0001", "bo", "beröm", "Testsidan var kul", "sida", "2026-12-17 11:40", "läst"]],
     },
     "Ändringar": { header: ["Tid", "student_id", "Flik", "id", "Kolumn", "Före", "Efter", "Orsak", "Källa"], rows: [] },
+    Backlogg: {
+      header: ["id", "Text", "Grupp", "Status", "Skapad", "Av", "Klar", "Klar av"],
+      rows: [
+        ["B0001", "Gå igenom synpunkterna", "Före studentfasen", "öppen", "2026-12-17 21:00", "anders@x.se", "", ""],
+        ["B0002", "Byt Cloudflare-token", "Före studentfasen", "klar", "2026-12-17 13:00", "", "2026-12-17 14:02", "anders@x.se"],
+      ],
+    },
   });
 }

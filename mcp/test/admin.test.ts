@@ -36,6 +36,7 @@ test("alla sidor renderas", async () => {
     ["/lankar", /\/mcp\/ada\//],
     ["/synpunkter", /Synpunkter[\s\S]*Connectorn hittade inte min FigJam/],
     ["/backup", /Backup[\s\S]*inte kopplad/],
+    ["/backlogg", /Backlogg[\s\S]*Före studentfasen[\s\S]*Gå igenom synpunkterna[\s\S]*Klart \(1\)[\s\S]*Byt Cloudflare-token/],
   ];
   for (const [p, re] of sidor) {
     const r = await hantera(get("/larare/hemlis" + p), env, db, karta);
@@ -137,4 +138,26 @@ test("inloggning med e-post och pinkod", async () => {
   const e3 = { ...e2, ADMIN_INLOGG: "erik@y.se 111111" };
   const r = await hantera(new Request("https://x.dev/larare", { headers: { cookie } }), e3, db, karta);
   assert.equal(r.headers.get("location"), "/larare/logga-in");
+});
+
+test("backloggen: lägga till, bocka av och öppna igen", async () => {
+  const db = demoDb();
+  const post = (f: Record<string, string>) =>
+    hantera(new Request("https://x.dev/larare/hemlis/backlogg", { method: "POST", body: new URLSearchParams(f) }), env, db, karta);
+  let r = await post({ gor: "ny", text: "Skriva mejlet till klassen", grupp: "Studentfasen" });
+  assert.equal(r.status, 303);
+  assert.match(r.headers.get("location")!, /\/larare\/hemlis\/backlogg\?ok=/);
+  const rad = db.tabs.Backlogg.rows.at(-1)!;
+  assert.deepEqual(rad.slice(0, 4), ["B0003", "Skriva mejlet till klassen", "Studentfasen", "öppen"]);
+  assert.equal((await post({ gor: "ny", text: "  " })).status, 400);
+  assert.equal((await post({ gor: "klar", id: "B0003" })).status, 303);
+  assert.equal(db.tabs.Backlogg.rows.at(-1)![3], "klar");
+  assert.ok(db.tabs.Backlogg.rows.at(-1)![6]);
+  assert.equal((await post({ gor: "oppna", id: "B0002" })).status, 303);
+  assert.deepEqual(db.tabs.Backlogg.rows[1].slice(3), ["öppen", "2026-12-17 13:00", "", "", ""]);
+  assert.equal((await post({ gor: "klar", id: "B9999" })).status, 400);
+  const sida = await (await hantera(get("/larare/hemlis/backlogg"), env, db, karta)).text();
+  assert.match(sida, /Studentfasen[\s\S]*Byt Cloudflare-token/);
+  delete (db.tabs as any).Backlogg;
+  assert.match(await (await hantera(get("/larare/hemlis/backlogg"), env, db, karta)).text(), /finns inte i databasen/);
 });
