@@ -3,7 +3,7 @@
 import { BIGFIVE } from "./bigfive-sv.ts";
 import { KORT, MINI_IPIP, OPPNA, RELATIONER, RIASEC, SKALA_GARNA, SKALA_STAMMER } from "./fragor.ts";
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const data = (o: unknown) => JSON.stringify(o).replace(/</g, "\\u003c");
 
@@ -26,7 +26,7 @@ p.lead{color:#555;margin:0 0 24px}.kort{background:#fff;border-radius:12px;paddi
 textarea{min-height:90px}ul.res{padding-left:20px}li{margin:6px 0}.liten{font-size:14px;color:#666}
 blockquote{margin:0;padding:12px 16px;background:#fff;border-left:4px solid #f2c14e;border-radius:4px}`;
 
-function sida(titel: string, kropp: string): string {
+export function sida(titel: string, kropp: string): string {
   return `<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${esc(titel)} · You</title><style>${CSS}</style></head><body><main>${kropp}</main></body></html>`;
 }
@@ -151,23 +151,26 @@ export interface LararRad {
   mcp: string;
   test: string;
   andra: string;
+  brief: string;
 }
 
 // Lärarlistan: en tabell med Öppna- och Kopiera-knapp per länk. ?format=tsv ger råtext.
-export function lararlista(rader: LararRad[]): string {
+export function lararlista(rader: LararRad[], ville: string): string {
   const kopiera = (u: string) => `<button data-u="${esc(u)}">Kopiera</button>`;
   const cell = (u: string) => `<td><a href="${esc(u)}" target="_blank" rel="noopener">Öppna</a> ${kopiera(u)}</td>`;
   const tr = rader
-    .map((r) => `<tr><td><b>${esc(r.namn)}</b><br><span class="liten">${esc(r.id)}</span></td><td>${kopiera(r.mcp)}</td>${cell(r.test)}${cell(r.andra)}</tr>`)
+    .map((r) => `<tr><td><b>${esc(r.namn)}</b><br><span class="liten">${esc(r.id)}</span></td><td>${kopiera(r.mcp)}</td>${cell(r.test)}${cell(r.andra)}<td><a href="${esc(r.brief)}" target="_blank" rel="noopener">Öppna</a></td></tr>`)
     .join("");
   const css = `main{max-width:900px}table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 2px #0001}
 th,td{text-align:left;padding:10px 14px;border-bottom:1px solid #eee3c6;font-size:15px;vertical-align:middle}th{background:#f6efdc;font-size:14px}
-td button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid #d9d2c0;background:#fff;border-radius:999px;cursor:pointer;margin-left:6px}
-td button.ok{background:#cdebd3;border-color:#cdebd3}td a{color:#1e1e1e}`;
+button[data-u]{font:inherit;font-size:13px;padding:4px 10px;border:1px solid #d9d2c0;background:#fff;border-radius:999px;cursor:pointer;margin-left:6px}
+button[data-u].ok{background:#cdebd3;border-color:#cdebd3}td a{color:#1e1e1e}`;
   return sida(
     "Lärarlista",
     `<style>${css}</style><h1>Lärarlista</h1><p class="lead">${rader.length} studenter. Dela inte den här sidan, den ger åtkomst till allas länkar.</p>
-<table><thead><tr><th>Student</th><th>MCP (Claude/ChatGPT)</th><th>Testsida</th><th>Andras bild</th></tr></thead><tbody>${tr}</tbody></table>
+<div class="kort"><div class="q">Villes länk till briefen</div><p class="liten">Ge den här länken till Ville. Den visar alla studenters briefer (bara läsning) och ger inte åtkomst till något annat.</p>
+<a class="knapp" href="${esc(ville)}" target="_blank" rel="noopener">Öppna</a> <button data-u="${esc(ville)}">Kopiera</button></div>
+<table><thead><tr><th>Student</th><th>MCP (Claude/ChatGPT)</th><th>Testsida</th><th>Andras bild</th><th>Brief</th></tr></thead><tbody>${tr}</tbody></table>
 <p class="liten">Som tabbseparerad text: lägg till <code>?format=tsv</code> i adressen.</p>
 <script>document.addEventListener("click",async e=>{const b=e.target.closest("button[data-u]");if(!b)return;await navigator.clipboard.writeText(b.dataset.u);b.textContent="Kopierad";b.classList.add("ok");setTimeout(()=>{b.textContent="Kopiera";b.classList.remove("ok")},1500)});</script>`,
   );

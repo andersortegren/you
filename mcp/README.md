@@ -28,7 +28,13 @@ Prompten `intervju` startar ett samtal (syns som snabbkommando i Claude).
   och tre öppna frågor, skrivs till `who.me.andras-bild` med Källa `andra`. Namnet på den som svarar sparas inte.
 - Test- och andranyckeln är egna HMAC-nycklar, så en delad testlänk ger inte åtkomst till MCP:n.
   Frågorna ligger i `src/test/` (svensk Big Five från `@alheimsins/b5-johnson-120-ipip-neo-pi-r`, MIT).
-- Lärare: `https://<worker>/larare/<LINK_SECRET>` listar alla studenter i Studenter-fliken med MCP-, test- och Andras bild-länkar.
+- Lärare: `https://<worker>/larare/<LINK_SECRET>` listar alla studenter i Studenter-fliken med MCP-, test- och Andras bild-länkar,
+  plus Villes länk och en Brief-kolumn.
+- Ville (briefen): `https://<worker>/ville/<villenyckel>` visar alla studenters kreativa brief (`projekt.brief.*`) med hur mycket
+  som är ifyllt och "En mening till Ville". `/ville/<villenyckel>/<student_id>` är en students brief, utskriftsvänlig
+  (Skriv ut → Spara som PDF). `?format=md` ger samma sak som Markdown (en student eller alla), att klistra in i Google Docs eller mejl.
+  Villenyckeln räknas fram ur `LINK_SECRET` och ger bara läsrätt till briefen. Tomma underlagsfält (vem, arbetsplats, roll,
+  förväntningar, lucka) visar svaren från kursen märkta "inte bekräftat i briefen ännu". Sidan läser databasen live, ingen export behövs.
 
 ## Driftsättning
 
