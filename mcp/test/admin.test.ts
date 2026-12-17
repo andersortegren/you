@@ -33,6 +33,7 @@ test("alla sidor renderas", async () => {
     ["/aktivitet", /Aktivitet/],
     ["/kurs", /9\.9 \(test\)[\s\S]*Target Canvas/],
     ["/synk", /Synkkontroll/],
+    ["/karta", /Kurskartan[\s\S]*9\.9 \(test\)/],
     ["/lankar", /\/mcp\/ada\//],
   ];
   for (const [p, re] of sidor) {
@@ -78,4 +79,13 @@ test("briefen skickar vidare till Villes sida", async () => {
   assert.match(r.headers.get("location")!, /^https:\/\/x\.dev\/ville\/[\w-]+\/bo$/);
   const h = await (await hantera(get("/larare/hemlis/lankar"), env, demoDb(), karta)).text();
   assert.match(h, /Villes länk/);
+});
+
+test("kurskartan renderas med ankare per nod", async () => {
+  const { readFileSync } = await import("node:fs");
+  const riktig = readFileSync(new URL("../../kurs-karta.md", import.meta.url), "utf8");
+  const h = await (await hantera(get("/larare/hemlis/karta"), env, demoDb(), riktig)).text();
+  for (const id of ["who.me", "what.target", "projekt.brief"]) assert.ok(h.includes(`id="${id}"`), id);
+  assert.match(h, /<table>/);
+  assert.ok(!h.includes("<script>alert"));
 });

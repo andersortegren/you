@@ -4,6 +4,7 @@
 //   /student/<id>/brief   skickar vidare till Villes briefsida för studenten (src/brief.ts)
 //   /aktivitet            senaste raderna i databasen
 //   /kurs                 canvasar och fält, hur många som svarat
+//   /karta                kurskartan (kurs-karta.md) som läsbar sida
 //   /synk                 kontroll av att flikarna hänger ihop
 //   /lankar               alla studenters länkar
 
@@ -11,7 +12,7 @@ import { likaSakert, studentNyckel, villeNyckel } from "../auth.ts";
 import type { Db } from "../sheets.ts";
 import { lankar } from "../test/routes.ts";
 import { aktivitet, kontroll, lage, lasAllt } from "./data.ts";
-import { aktivitetSida, kursSida, lankSida, oversikt, oversiktCsv, studentSida, synkSida } from "./sidor.ts";
+import { aktivitetSida, kartaSida, kursSida, lankSida, oversikt, oversiktCsv, studentSida, synkSida } from "./sidor.ts";
 
 const svar = (body: string, typ = "text/html", status = 200, extra: Record<string, string> = {}) =>
   new Response(body, {
@@ -37,6 +38,8 @@ export async function hanteraLarare(
     ...(await lankar(env.LINK_SECRET, url.origin, s.id)),
     brief: `${ville}/${s.id}`,
   });
+
+  if (sida === "karta" && delar.length === 3) return svar(kartaSida({ bas, karta, version: kartversion(karta) }));
 
   const data = await lasAllt(db);
   const lagen = () => data.studenter.map((s) => lage(data, s));

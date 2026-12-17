@@ -1,6 +1,7 @@
 // HTML för lärarvyn. Server-renderat, ingen inloggning utöver hemligheten i adressen, bara läsning.
 
 import { esc } from "../test/sidor.ts";
+import { mdTillHtml } from "./md.ts";
 import type { Avvikelse, Canvas, Data, Handelse, Niva, StudentLage } from "./data.ts";
 
 export interface Lankar {
@@ -49,6 +50,16 @@ details.canvas .inne{padding:0 16px 14px}.falt{border-top:1px solid #f1ead6;padd
 .stick{position:sticky;top:64px}.lt{border-left:3px solid #b39ddb;padding:6px 10px;margin:0 0 8px;background:#faf7ff;border-radius:0 6px 6px 0;font-size:14px}
 .bar{height:8px;background:#f3efe4;border-radius:4px;overflow:hidden;min-width:80px}.bar div{height:100%;background:#f2c14e}
 .legend{display:flex;gap:10px;align-items:center;font-size:12px;color:#666;margin:8px 0 16px;flex-wrap:wrap}
+.karta{display:grid;grid-template-columns:260px 1fr;gap:28px}@media(max-width:900px){.karta{grid-template-columns:1fr}.karta nav{display:none}}
+.karta nav{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;font-size:13px}.karta nav a{display:block;text-decoration:none;padding:3px 8px;border-radius:6px}
+.karta nav a:hover{background:#f6efdc}.karta nav a.n3{padding-left:20px;color:#555}
+.mdtext{background:#fff;border-radius:12px;padding:8px 28px 28px;box-shadow:0 1px 2px #0001;max-width:860px;line-height:1.55}
+.mdtext h2{font-size:24px;margin:28px 0 8px}.mdtext h3{font-size:20px;margin:30px 0 8px;padding-top:12px;border-top:2px solid #f2c14e}
+.mdtext h4{font-size:17px;margin:26px 0 6px;padding:8px 12px;background:#f6efdc;border-radius:8px;scroll-margin-top:60px}.mdtext h3{scroll-margin-top:60px}
+.mdtext table{box-shadow:none;border:1px solid #eee3c6;margin:10px 0}.mdtext td,.mdtext th{font-size:14px;position:static}.mdtext li{margin:4px 0}
+.mdtext code{background:#f6efdc;padding:1px 5px;border-radius:4px;font-size:13px}.mdtext pre{background:#f6efdc;padding:12px;border-radius:8px;overflow:auto;font-size:13px}
+.mdtext blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid #f2c14e;background:#fbf7ec}.mdtext hr{border:0;border-top:1px solid #eee3c6;margin:20px 0}
+dl.front{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:13px;color:#555;background:#fbf7ec;padding:12px 16px;border-radius:8px;margin:20px 0 0}dl.front dt{font-weight:600}dl.front dd{margin:0}
 .ok-ruta{background:#cdebd3;border-radius:12px;padding:14px 18px}
 @media print{header,.ej-print{display:none!important}body{background:#fff}main{padding:0}.ruta,details.canvas,table{box-shadow:none}}`;
 
@@ -67,13 +78,13 @@ document.querySelectorAll(".chip[data-grupp]").forEach(c=>c.addEventListener("cl
 document.querySelector("#sok")?.addEventListener("input",filtrera);
 const visa=()=>{const d=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView()}};addEventListener("hashchange",visa);visa();`;
 
-type Flik = "oversikt" | "aktivitet" | "kurs" | "synk" | "lankar" | "";
+type Flik = "oversikt" | "aktivitet" | "kurs" | "karta" | "synk" | "lankar" | "";
 
 function sida(titel: string, bas: string, flik: Flik, kropp: string): string {
   const l = (f: Flik, href: string, namn: string) => `<a href="${bas}${href}"${f === flik ? ' class="akt"' : ""}>${namn}</a>`;
   return `<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${esc(titel)} · You lärare</title><style>${CSS}</style></head><body>
-<header><div class="in"><b>You · lärare</b><nav>${l("oversikt", "", "Översikt")}${l("aktivitet", "/aktivitet", "Aktivitet")}${l("kurs", "/kurs", "Kursen")}${l("synk", "/synk", "Synk")}${l("lankar", "/lankar", "Länkar")}</nav></div></header>
+<header><div class="in"><b>You · lärare</b><nav>${l("oversikt", "", "Översikt")}${l("aktivitet", "/aktivitet", "Aktivitet")}${l("kurs", "/kurs", "Kursen")}${l("karta", "/karta", "Kurskartan")}${l("synk", "/synk", "Synk")}${l("lankar", "/lankar", "Länkar")}</nav></div></header>
 <main>${kropp}</main><script>${JS}</script></body></html>`;
 }
 
@@ -194,7 +205,7 @@ ${lt.map((x) => `<div class="lt" style="margin-top:6px">◆ Ledtråd: ${esc(x.te
         .join("");
       return `<details class="canvas" id="${esc(c.canvas.id)}"><summary><span class="cell ${c.niva}">${c.antal}</span>
 <b>${esc(c.canvas.namn)}</b><span class="liten">${c.tackta} av ${c.canvas.falt.length} fält · ${c.niva}${c.oppnaLedtradar ? ` · ◆${c.oppnaLedtradar} ledtrådar` : ""}</span></summary>
-<div class="inne">${falt}</div></details>`;
+<div class="inne"><p class="liten" style="margin:0 0 4px"><a href="${bas}/karta#${esc(c.canvas.id)}" target="_blank">Vad kartan säger om ${esc(c.canvas.namn)} (mättnad, ingångar, kopplingar)</a></p>${falt}</div></details>`;
     })
     .join("");
 
@@ -280,7 +291,7 @@ export function kursSida(o: { bas: string; data: Data; lagen: StudentLage[]; kar
         .map((v) => `<span class="cell ${v}">${lagen.filter((l) => l.canvasar.find((x) => x.canvas.id === c.id)?.niva === v).length}</span>`)
         .join(" ");
       return `<details class="canvas" id="${esc(c.id)}"><summary><b>${esc(c.namn)}</b><span class="liten">${esc(c.id)} · ${c.falt.length} fält · status ${esc(c.status || "–")}</span>
-<span style="margin-left:auto" title="Antal studenter per mättnadsnivå: tom, låg, mellan, hög">${nivaer}</span></summary>
+<a class="liten" href="${bas}/karta#${esc(c.id)}">Läs i kartan</a><span style="margin-left:auto" title="Antal studenter per mättnadsnivå: tom, låg, mellan, hög">${nivaer}</span></summary>
 <div class="inne"><table><thead><tr><th>Nr</th><th>Fält</th><th>Fråga</th><th>Har svar</th><th>Svar</th></tr></thead><tbody>${falt}</tbody></table></div></details>`;
     })
     .join("");
@@ -292,6 +303,23 @@ export function kursSida(o: { bas: string; data: Data; lagen: StudentLage[]; kar
 <p class="liten">Kurskarta: ${esc(kartversion || "okänd version")} · Canvasar och fält läses från databasens flikar Canvasar och Fält.</p>
 <p class="liten" style="margin:0 0 12px">Per canvas: antal studenter som är <span class="cell tom">tom</span> <span class="cell låg">låg</span> <span class="cell mellan">mellan</span> <span class="cell hög">hög</span></p>
 ${block}`,
+  );
+}
+
+// ---------- Kurskartan ----------
+
+export function kartaSida(o: { bas: string; karta: string; version: string }): string {
+  const { html, rubriker } = mdTillHtml(o.karta);
+  const toc = rubriker
+    .filter((r) => r.niva === 2 || r.niva === 3)
+    .map((r) => `<a href="#${esc(r.id)}" class="n${r.niva}">${esc(r.niva === 3 && r.text.includes(" · ") ? r.text.split(" · ").slice(1).join(" · ") : r.text)}</a>`)
+    .join("");
+  return sida(
+    "Kurskartan",
+    o.bas,
+    "karta",
+    `<h1>Kurskartan</h1><p class="lead">Det Claude och ChatGPT läser när de intervjuar studenterna (version ${esc(o.version || "okänd")}). Så här ser kartan ut i servern just nu. Ändras i <code>kurs-karta.md</code> i repot, och går live vid nästa deploy.</p>
+<div class="karta"><nav>${toc}</nav><div class="mdtext">${html}</div></div>`,
   );
 }
 
