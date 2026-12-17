@@ -1,47 +1,111 @@
-// /larare/<LINK_SECRET>[/…]: lärarvyn. Bara läsning, allt hämtas ur databasen vid varje sidvisning.
+// Lärarvyn. Inloggning med e-post och pinkod (src/admin/inlogg.ts, hemligheten ADMIN_INLOGG) ger /larare/…
+// Den gamla hemliga länken /larare/<LINK_SECRET>/… fungerar bara tills ADMIN_INLOGG är satt, sedan skickar den till inloggningen.
 //   (tom)                 översikt per student och canvas (?format=tsv: länklistan som text, ?format=csv: översikten)
-//   /student/<id>         en students svar, ledtrådar och tester
+//   /student/<id>         en students svar, ledtrådar, rättningar och synpunkter
 //   /student/<id>/brief   skickar vidare till studentens export (src/export.ts), briefen först
-//   /aktivitet            senaste raderna i databasen
+//   /aktivitet            senaste raderna i databasen, med rättningar och synpunkter
 //   /kurs                 canvasar och fält, hur många som svarat
 //   /karta                kurskartan (kurs-karta.md) som läsbar sida
+//   /synpunkter           testarnas och studenternas synpunkter
 //   /synk                 kontroll av att flikarna hänger ihop
+//   /backup               nattliga backuper (KV), ladda ner, ta en nu (POST)
 //   /lankar               alla studenters länkar
+// Allt utom inloggningen och POST /backup är bara läsning.
 
 import { likaSakert, studentNyckel } from "../auth.ts";
+import { hamtaBackup, listaBackuper, taBackup, type BackupKv, type HelaArket } from "../backup.ts";
 import type { Db } from "../sheets.ts";
 import { lankar } from "../test/routes.ts";
 import { aktivitet, kontroll, lage, lasAllt } from "./data.ts";
-import { aktivitetSida, kartaSida, kursSida, lankSida, oversikt, oversiktCsv, studentSida, synkSida } from "./sidor.ts";
+import { anvandare, inloggad, provaInloggning, rensaCookie, skapaCookie, type Las } from "./inlogg.ts";
+import {
+  aktivitetSida, backupSida, kartaSida, kursSida, lankSida, loggaInSida, oversikt, oversiktCsv, studentSida, synkSida, synpunktSida,
+} from "./sidor.ts";
 
 const svar = (body: string, typ = "text/html", status = 200, extra: Record<string, string> = {}) =>
   new Response(body, {
     status,
     headers: { "content-type": `${typ}; charset=utf-8`, "cache-control": "no-store", "x-robots-tag": "noindex", ...extra },
   });
+const till = (plats: string, extra: Record<string, string> = {}) =>
+  new Response(null, { status: 303, headers: { location: plats, "cache-control": "no-store", ...extra } });
 
 export function kartversion(karta: string): string {
   return /^version:\s*(.+)$/m.exec(karta)?.[1].trim() ?? "";
 }
 
+export interface LarareEnv {
+  LINK_SECRET: string;
+  SHEET_ID: string;
+  ADMIN_INLOGG?: string;
+  BACKUP?: BackupKv & Las;
+}
+
 export async function hanteraLarare(
-  req: Request, delar: string[], env: { LINK_SECRET: string; SHEET_ID: string }, db: Db, karta: string, nu = new Date(),
+  req: Request, delar: string[], env: LarareEnv, db: Db, karta: string, nu = new Date(),
 ): Promise<Response> {
-  const [, nyckel, sida, id, under] = delar;
-  if (!nyckel || !likaSakert(nyckel, env.LINK_SECRET)) return svar("Fel nyckel", "text/plain", 403);
-  if (req.method !== "GET") return svar("Bara läsning", "text/plain", 405);
+  const anv = anvandare(env.ADMIN_INLOGG);
+  const medInlogg = anv.size > 0;
+
+  // Gamla hemliga länken
+  if (delar[1] && likaSakert(delar[1], env.LINK_SECRET)) {
+    if (medInlogg) return till("/larare/" + delar.slice(2).join("/"));
+    return visa(req, delar.slice(2), `/larare/${delar[1]}`, env, db, karta, nu);
+  }
+  if (!medInlogg) return svar("Fel nyckel", "text/plain", 403);
+
+  if (delar[1] === "logga-in") {
+    if (req.method === "POST") {
+      const f = await req.formData();
+      const epost = String(f.get("epost") ?? "").trim().toLowerCase();
+      const pin = String(f.get("pin") ?? "").trim();
+      const fel = await provaInloggning(anv, epost, pin, env.BACKUP);
+      if (fel) return svar(loggaInSida({ fel, epost }), "text/html", 401);
+      return till("/larare", { "set-cookie": await skapaCookie(env.LINK_SECRET, epost, pin, nu) });
+    }
+    return svar(loggaInSida({}));
+  }
+  if (delar[1] === "logga-ut") return till("/larare/logga-in", { "set-cookie": rensaCookie });
+  if (!(await inloggad(req, env.LINK_SECRET, anv, nu))) {
+    return req.method === "GET" ? till("/larare/logga-in") : svar("Inte inloggad", "text/plain", 401);
+  }
+  return visa(req, delar.slice(1), "/larare", env, db, karta, nu);
+}
+
+async function visa(
+  req: Request, delar: string[], bas: string, env: LarareEnv, db: Db, karta: string, nu: Date,
+): Promise<Response> {
+  const [sida, id, under] = delar;
   const url = new URL(req.url);
-  const bas = `/larare/${nyckel}`;
+  const sheetUrl = `https://docs.google.com/spreadsheets/d/${env.SHEET_ID}/edit`;
+
+  if (sida === "backup") {
+    const kv = env.BACKUP;
+    if (req.method === "POST" && delar.length === 1) {
+      if (!kv || !("allt" in db)) return svar("Backup är inte uppsatt", "text/plain", 503);
+      const b = await taBackup(db as unknown as HelaArket, kv, env.SHEET_ID, nu);
+      return svar(backupSida({ bas, lista: await listaBackuper(kv), har: true, sheetUrl, meddelande: `Backup ${b.namn} sparad (${Math.round(b.storlek / 1024)} kB).` }));
+    }
+    if (req.method !== "GET" || delar.length > 2) return svar("Okänd sida", "text/plain", 404);
+    if (id) {
+      const innehall = kv ? await hamtaBackup(kv, decodeURIComponent(id)) : null;
+      if (!innehall) return svar("Hittar ingen sådan backup", "text/plain", 404);
+      const fil = `you-databas-${decodeURIComponent(id).replace(/[^0-9]/g, "")}.json`;
+      return svar(innehall, "application/json", 200, { "content-disposition": `attachment; filename="${fil}"` });
+    }
+    return svar(backupSida({ bas, lista: kv ? await listaBackuper(kv) : [], har: !!kv && "allt" in db, sheetUrl }));
+  }
+
+  if (req.method !== "GET") return svar("Bara läsning", "text/plain", 405);
   const alla = async (s: { id: string }) => ({
     mcp: `${url.origin}/mcp/${s.id}/${await studentNyckel(env.LINK_SECRET, s.id)}`,
     ...(await lankar(env.LINK_SECRET, url.origin, s.id)),
   });
 
-  if (sida === "karta" && delar.length === 3) return svar(kartaSida({ bas, karta, version: kartversion(karta) }));
+  if (sida === "karta" && delar.length === 1) return svar(kartaSida({ bas, karta, version: kartversion(karta) }));
 
   const data = await lasAllt(db);
   const lagen = () => data.studenter.map((s) => lage(data, s));
-
   if (!sida) {
     const format = url.searchParams.get("format");
     if (format === "tsv") {
@@ -58,7 +122,7 @@ export async function hanteraLarare(
     return svar(oversikt({ bas, data, lagen: lagen(), nu }));
   }
 
-  if (sida === "student" && id && delar.length <= 5) {
+  if (sida === "student" && id && delar.length <= 3) {
     const s = data.studenter.find((x) => x.id === id);
     if (!s) return svar("Okänd student", "text/plain", 404);
     const l = lage(data, s);
@@ -66,13 +130,13 @@ export async function hanteraLarare(
     if (under) return svar("Okänd sida", "text/plain", 404);
     return svar(studentSida({ bas, data, l, lankar: await alla(s), nu }));
   }
-  if (delar.length > 3) return svar("Okänd sida", "text/plain", 404);
+  if (delar.length > 1) return svar("Okänd sida", "text/plain", 404);
+  if (sida === "synpunkter") return svar(synpunktSida({ bas, data, nu, sheetUrl }));
   if (sida === "aktivitet") return svar(aktivitetSida({ bas, data, h: aktivitet(data), nu }));
   if (sida === "kurs") return svar(kursSida({ bas, data, lagen: lagen(), kartversion: kartversion(karta) }));
   if (sida === "synk") {
     return svar(synkSida({
-      bas, data, avv: kontroll(data), kartversion: kartversion(karta),
-      sheetUrl: `https://docs.google.com/spreadsheets/d/${env.SHEET_ID}/edit`,
+      bas, data, avv: kontroll(data), kartversion: kartversion(karta), sheetUrl,
     }));
   }
   if (sida === "lankar") {

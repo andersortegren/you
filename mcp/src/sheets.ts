@@ -10,6 +10,15 @@ export interface Db {
   update(tab: string, rad: number, values: Record<string, string>): Promise<void>;
 }
 
+/** Läser en flik som kanske inte finns än (nya flikar som Synpunkter, Klart, Ändringar). Saknas den blir det inga rader. */
+export async function lasValfri(db: Db, tab: string): Promise<Row[]> {
+  try {
+    return await db.read(tab);
+  } catch {
+    return [];
+  }
+}
+
 function colLetter(i: number): string {
   let s = "";
   i += 1;
@@ -25,11 +34,13 @@ const q = (tab: string) => `'${tab.replace(/'/g, "''")}'`;
 
 export class SheetsDb implements Db {
   private headers = new Map<string, string[]>();
+  private sheetId: string;
+  private creds: GoogleCreds;
 
-  constructor(
-    private sheetId: string,
-    private creds: GoogleCreds,
-  ) {}
+  constructor(sheetId: string, creds: GoogleCreds) {
+    this.sheetId = sheetId;
+    this.creds = creds;
+  }
 
   private async api(path: string, init: RequestInit = {}): Promise<any> {
     const token = await getAccessToken(this.creds);
@@ -75,14 +86,31 @@ export class SheetsDb implements Db {
 
   async update(tab: string, rad: number, values: Record<string, string>): Promise<void> {
     const header = await this.header(tab);
+    // En ny kolumn (t.ex. Dold i Svar) läggs till sist i rubrikraden första gången den används.
+    const nya = Object.keys(values).filter((k) => !header.includes(k));
+    for (const k of nya) {
+      await this.api(`/values/${encodeURIComponent(`${q(tab)}!${colLetter(header.length)}1`)}?valueInputOption=RAW`, {
+        method: "PUT",
+        body: JSON.stringify({ values: [[k]] }),
+      });
+      header.push(k);
+    }
     const data = Object.entries(values).map(([k, v]) => {
       const i = header.indexOf(k);
-      if (i < 0) throw new Error(`Kolumnen ${k} finns inte i ${tab}`);
       return { range: `${q(tab)}!${colLetter(i)}${rad}`, values: [[v]] };
     });
     await this.api(`/values:batchUpdate`, {
       method: "POST",
       body: JSON.stringify({ valueInputOption: "RAW", data }),
     });
+  }
+
+  /** Alla flikars namn och råa värden, för backupen. */
+  async allt(): Promise<{ flik: string; values: string[][] }[]> {
+    const meta = await this.api(`?fields=sheets.properties.title`);
+    const titlar: string[] = (meta.sheets ?? []).map((s: any) => s.properties.title);
+    const qs = titlar.map((t) => `ranges=${encodeURIComponent(q(t))}`).join("&");
+    const data = await this.api(`/values:batchGet?${qs}&valueRenderOption=FORMULA`);
+    return titlar.map((flik, i) => ({ flik, values: data.valueRanges?.[i]?.values ?? [] }));
   }
 }

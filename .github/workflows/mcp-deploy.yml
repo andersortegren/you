@@ -9,6 +9,8 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      HAR_INLOGG: ${{ secrets.ADMIN_INLOGG != '' }}
     defaults:
       run:
         working-directory: mcp
@@ -33,3 +35,11 @@ jobs:
           GOOGLE_SA_EMAIL: ${{ secrets.GOOGLE_SA_EMAIL }}
           GOOGLE_SA_KEY: ${{ secrets.GOOGLE_SA_KEY }}
           LINK_SECRET: ${{ secrets.LINK_SECRET }}
+      # Lärarnas inloggning sätts bara om hemligheten finns (annars gäller den gamla hemliga länken).
+      - name: Lärarinloggning
+        if: env.HAR_INLOGG == 'true'
+        run: printf '%s' "$ADMIN_INLOGG" | npx wrangler secret put ADMIN_INLOGG
+        env:
+          ADMIN_INLOGG: ${{ secrets.ADMIN_INLOGG }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

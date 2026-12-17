@@ -1,9 +1,11 @@
 // /hem/<student>/<nyckel> är personens startsida: "Kom igång" (FigJam, You-connectorn, projektinstruktionen)
 // och "Mina länkar" (testerna, Andras bild, exporten). Sidan visar MCP-länken och har därför en egen nyckel.
 // POST /hem/<student>/<nyckel>/figjam sparar länken till personens FigJam i Studenter.
+// POST /hem/<student>/<nyckel>/synpunkt sparar en synpunkt i fliken Synpunkter (Källa sida).
 
 import { hemNyckel, likaSakert, studentNyckel } from "./auth.ts";
 import type { Db } from "./sheets.ts";
+import { nySynpunkt } from "./server.ts";
 import { FALT_TEST, TECKEN, TESTER, lankar } from "./test/routes.ts";
 import { esc, mittInnehall, sida } from "./test/sidor.ts";
 
@@ -46,6 +48,20 @@ export async function hanteraHem(req: Request, delar: string[], secret: string, 
     }
     await db.update("Studenter", Number(rad._rad), { FigJam: figjam });
     return jsonSvar({ figjam });
+  }
+  if (del === "synpunkt" && req.method === "POST") {
+    let text = "", typ = "övrigt";
+    try {
+      const b = (await req.json()) as { text?: unknown; typ?: unknown };
+      text = String(b.text ?? "").trim();
+      typ = String(b.typ ?? "övrigt");
+    } catch {
+      return jsonSvar({ fel: "Något gick fel, försök igen" }, 400);
+    }
+    if (!text || text.length > 4000) return jsonSvar({ fel: "Skriv något först (högst 4000 tecken)." }, 400);
+    if (!["fel", "förslag", "fråga", "beröm", "övrigt"].includes(typ)) typ = "övrigt";
+    const id = await nySynpunkt(db, studentId, text, typ, "sida");
+    return jsonSvar({ sparad: id });
   }
   if (del || req.method !== "GET") return saknas();
 
@@ -118,6 +134,11 @@ ${kom}</details>
 <h2>Personlighetstester</h2>
 <p class="liten">Till Me Canvas, spår 3. Resultatet sparas i databasen, sedan pratar du med din AI om vad som stämmer och vad som skaver.</p>
 ${mittInnehall({ bas: o.testBas, andraUrl: o.andraUrl, gjort: o.gjort })}
+<h2>Synpunkter</h2>
+<div class="kort"><p>Något som krånglar, är otydligt eller fungerar bra? Skriv det här, så hamnar det direkt hos lärarna. Du kan också be din AI att lämna en synpunkt.</p>
+<p><select id="synTyp"><option value="fel">Något fungerar inte</option><option value="förslag">Förslag</option><option value="fråga">Fråga</option><option value="beröm">Det här var bra</option><option value="övrigt" selected>Övrigt</option></select></p>
+<textarea id="synText" rows="4" style="width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid #d9d2c0" placeholder="Skriv din synpunkt …"></textarea>
+<p><button class="knapp" id="synSkicka">Skicka</button> <span class="liten" id="synStatus"></span></p></div>
 <script>const HEM=${data({ instruktion: o.instruktion, platshallare: PLATSHALLARE, figjam: o.figjam, id: o.studentId })};${JS}</script>`,
   );
 }
@@ -137,5 +158,9 @@ $('sparaFigjam').onclick=async()=>{const b=$('sparaFigjam'),s=$('figjamStatus');
   try{const r=await fetch(location.pathname.replace(/\\/$/,'')+'/figjam',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({figjam:$('figjam').value.trim()})});
     const d=await r.json();if(!r.ok)throw new Error(d.fel||'Något gick fel');HEM.figjam=d.figjam;s.textContent='Sparad.';instr();
     const a=document.createElement('a');a.className='knapp ljus';a.href=d.figjam;a.target='_blank';a.rel='noopener';a.textContent='Öppna min FigJam';$('minFigjam').replaceChildren(a);
+  }catch(err){s.textContent=err.message;s.className='fel'}finally{b.disabled=false}};
+$('synSkicka').onclick=async()=>{const b=$('synSkicka'),s=$('synStatus');b.disabled=true;s.textContent='Skickar …';s.className='liten';
+  try{const r=await fetch(location.pathname.replace(/\\/$/,'')+'/synpunkt',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:$('synText').value,typ:$('synTyp').value})});
+    const d=await r.json();if(!r.ok)throw new Error(d.fel||'Något gick fel');$('synText').value='';s.textContent='Tack, den är skickad.';
   }catch(err){s.textContent=err.message;s.className='fel'}finally{b.disabled=false}};
 instr();if(bockar())$('komIgang').open=false;`;

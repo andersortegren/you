@@ -56,7 +56,7 @@ export async function lasSnapshot(db: Db, studentId: string, karta: string): Pro
   const [studenter, faltRader, svarRader] = await Promise.all([db.read("Studenter"), db.read("Fält"), db.read("Svar")]);
   const s = studenter.find((r) => r["student_id"] === studentId);
   if (!s) return null;
-  const mina = svarRader.filter((r) => r["student_id"] === studentId && r["Text"]?.trim());
+  const mina = svarRader.filter((r) => r["student_id"] === studentId && r["Dold"] !== "ja" && r["Text"]?.trim());
   const texter = (id: string) => mina.filter((r) => r["fält_id"] === id).map((r) => r["Text"].trim());
   const faltAv = (r: Row): Falt => ({ id: r["fält_id"], nr: r["Nr"], namn: r["Namn"], fraga: r["Fråga"], svar: texter(r["fält_id"]) });
   const alla = faltRader.filter((r) => r["fält_id"] && r["canvas_id"]);

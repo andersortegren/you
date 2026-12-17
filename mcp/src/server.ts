@@ -3,8 +3,9 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { avsnitt, nodIds } from "./karta.ts";
-import type { Db, Row } from "./sheets.ts";
+import { lasValfri, type Db, type Row } from "./sheets.ts";
 import { lasSnapshot, snapshotMarkdown } from "./export.ts";
+import { jamforTavla } from "./tavla.ts";
 
 export const INSTRUKTIONER = `You · kursens intervjuare.
 Du intervjuar en student i kursen You (Berghs) och hjälper hen formulera sin egen kreativa brief.
@@ -15,13 +16,21 @@ Du intervjuar en student i kursen You (Berghs) och hjälper hen formulera sin eg
 5. Fånga ledtrådar till senare delar med foresla_ledtrad, och avgör dem med uppdatera_ledtrad.
 6. Studentens personliga länkar (testsidan för Me Canvas spår 3 och Andras bild) får du med mina_lankar.
    I första samtalet: lägg dem i studentens FigJam som en sektion "Mina länkar" om du når tavlan, annars ge dem i chatten.
-7. Når du studentens FigJam: varje rad du skriver blir en lapp i rätt fält med svar_id som plugindata och lagernamn (regel 8 i kartan). Jämför tavlan med databasen i början av samtalet.
-8. Vill studenten ha en snapshot eller bygga en presentation: använd exportera (Markdown, briefen först), och ge länken till exportsidan från mina_lankar om hen vill ha PDF.
+7. Når du studentens FigJam: varje rad du skriver blir en lapp i rätt fält med svar_id som plugindata och lagernamn (regel 8 i kartan).
+   I början av samtalet: läs alla lappar och skicka dem till jamfor_tavla. Gör det verktyget säger, och fråga studenten innan du skriver något nytt.
+8. Fel i databasen rättas med ratta_svar (ny text, annat fält, dölj) och ratta_ledtrad. Inget raderas, allt loggas. Ändra lappen i FigJam i samma tur.
+9. När studenten tycker att en del är klar: markera_klar. Det är studentens bedömning, inte din och inte antalet svar. Fråga gärna, bestäm aldrig.
+10. Säger studenten något om kursen, verktyget eller dig (fel, förslag, frustration, beröm): erbjud att spara det med lamna_synpunkt, med studentens ord.
+11. Vill studenten ha en snapshot eller bygga en presentation: använd exportera (Markdown, briefen först), och ge länken till exportsidan från mina_lankar om hen vill ha PDF.
 Studentens data nås bara via verktygen. Sheet-id:n som nämns i kartan gäller inte här.
 Säg "databasen" till studenten, inte Sheet eller fliknamn.`;
 
 const SVAR = "Svar";
 const LEDTRADAR = "Ledtrådar";
+const ANDRINGAR = "Ändringar";
+const SYNPUNKTER = "Synpunkter";
+const KLART = "Klart";
+const dold = (r: Row) => r["Dold"] === "ja";
 
 export function stamp(d = new Date()): string {
   // "2026-12-16 15:22", svensk tid
@@ -49,6 +58,15 @@ function urval(r: Row, cols: string[]): Record<string, string> {
   const o: Record<string, string> = {};
   for (const c of cols) if (r[c]) o[c] = r[c];
   return o;
+}
+
+export async function nySynpunkt(db: Db, studentId: string, text: string, typ: string, kalla: string): Promise<string> {
+  const rows = await db.read(SYNPUNKTER);
+  const id = nextId(rows, "synpunkt_id", `${studentId}-S`)();
+  await db.append(SYNPUNKTER, {
+    synpunkt_id: id, student_id: studentId, Typ: typ, Text: text.trim(), "Källa": kalla.toLowerCase(), Skapad: stamp(), Status: "ny",
+  });
+  return id;
 }
 
 export function byggServer(opts: {
@@ -119,23 +137,29 @@ export function byggServer(opts: {
     {
       title: "Läs studentens svar",
       description:
-        "Studentens svar och ledtrådar i databasen, plus antal svar per canvas. Läs alltid innan du frågar. " +
+        "Studentens svar och ledtrådar i databasen, antal svar per canvas och vilka delar studenten markerat klara. " +
+        "Dolda (borttagna) svar visas inte. Läs alltid innan du frågar. " +
         "Filtrera med prefix på fält_id, t.ex. \"who.me\".",
       inputSchema: { falt_prefix: z.string().optional() },
       annotations: las,
     },
     async ({ falt_prefix }) => {
-      const [svar, ledtradar] = await Promise.all([db.read(SVAR), db.read(LEDTRADAR)]);
+      const [svar, ledtradar, klart] = await Promise.all([db.read(SVAR), db.read(LEDTRADAR), lasValfri(db, KLART)]);
       const p = falt_prefix ?? "";
-      const mina = svar.filter((r) => r["student_id"] === studentId && r["fält_id"].startsWith(p));
+      const egna = svar.filter((r) => r["student_id"] === studentId);
+      const mina = egna.filter((r) => !dold(r) && r["fält_id"].startsWith(p));
       const per: Record<string, number> = {};
-      for (const r of svar.filter((r) => r["student_id"] === studentId)) {
+      for (const r of egna.filter((r) => !dold(r))) {
         const c = r["fält_id"].split(".").slice(0, 2).join(".");
         per[c] = (per[c] ?? 0) + 1;
       }
       return json({
         student_id: studentId,
         antal_per_canvas: per,
+        klara_delar: klart
+          .filter((r) => r["student_id"] === studentId && r["Status"] === "klar")
+          .map((r) => urval(r, ["canvas_id", "Kommentar", "Ändrad"])),
+        dolda_svar: egna.filter(dold).length,
         svar: mina.map((r) => urval(r, ["svar_id", "fält_id", "Text", "Källa", "Skapad", "Ändrad"])),
         ledtradar: ledtradar
           .filter((r) => r["student_id"] === studentId && r["till_fält_id"].startsWith(p))
@@ -245,6 +269,173 @@ export function byggServer(opts: {
       if (blev_svar_id) values["Blev_svar_id"] = blev_svar_id;
       await db.update(LEDTRADAR, Number(r._rad), values);
       return json({ ledtrad_id, status });
+    },
+  );
+
+
+  async function logga(rader: { flik: string; id: string; kolumn: string; fore: string; efter: string }[], orsak: string, kalla: string) {
+    const nu = stamp();
+    for (const r of rader) {
+      await db.append(ANDRINGAR, {
+        Tid: nu, student_id: studentId, Flik: r.flik, id: r.id, Kolumn: r.kolumn, "Före": r.fore, Efter: r.efter,
+        Orsak: orsak.trim(), "Källa": kalla.toLowerCase(),
+      });
+    }
+  }
+
+  server.registerTool(
+    "ratta_svar",
+    {
+      title: "Rätta eller dölj svar",
+      description:
+        "Rättar ett av studentens svar: ny text, flytt till ett annat fält, eller dölj (ta bort) det. Id:t behålls, så lappen i FigJam " +
+        "följer med. Inget raderas, före och efter loggas. Bara när studenten har bett om det eller bekräftat det.",
+      inputSchema: {
+        svar_id: z.string(),
+        ny_text: z.string().min(1).optional(),
+        nytt_falt_id: z.string().optional(),
+        dolj: z.boolean().optional().describe("true döljer svaret (studenten tar bort det), false visar det igen"),
+        orsak: z.string().min(1).describe("Kort, med studentens ord om möjligt"),
+        kalla: z.string(),
+      },
+      annotations: { ...skriv, idempotentHint: true },
+    },
+    async ({ svar_id, ny_text, nytt_falt_id, dolj, orsak, kalla }) => {
+      const r = await egetSvar(svar_id);
+      if (!r) return fel(`Hittar inget svar ${svar_id} för den här studenten. Kolla las_svar.`);
+      if (nytt_falt_id && !(await faltIds()).has(nytt_falt_id)) return fel(`Fältet ${nytt_falt_id} finns inte. Kolla las_falt.`);
+      const andr: Record<string, string> = {};
+      if (ny_text !== undefined && ny_text.trim() !== r.Text) andr.Text = ny_text.trim();
+      if (nytt_falt_id && nytt_falt_id !== r["fält_id"]) andr["fält_id"] = nytt_falt_id;
+      if (dolj !== undefined && dolj !== dold(r)) andr.Dold = dolj ? "ja" : "";
+      if (!Object.keys(andr).length) return fel("Inget att ändra: ange ny_text, nytt_falt_id eller dolj som skiljer sig från det som står.");
+      await db.update(SVAR, Number(r._rad), { ...andr, "Ändrad": stamp() });
+      await logga(
+        Object.entries(andr).map(([k, v]) => ({ flik: SVAR, id: svar_id, kolumn: k, fore: r[k] ?? "", efter: v })),
+        orsak,
+        kalla,
+      );
+      return json({
+        svar_id,
+        andrat: andr,
+        figjam: andr.Dold === "ja"
+          ? "Ta bort lappen med det här id:t från tavlan."
+          : "Uppdatera lappen med det här id:t (text, eller flytta den till det nya fältet).",
+      });
+    },
+  );
+
+  server.registerTool(
+    "ratta_ledtrad",
+    {
+      title: "Rätta ledtråd",
+      description:
+        "Rättar en av studentens ledtrådar: text, vilket svar den kommer från (fran_svar_id, tom sträng tar bort kopplingen) " +
+        "eller vilket fält den pekar mot. Status ändras med uppdatera_ledtrad. Före och efter loggas.",
+      inputSchema: {
+        ledtrad_id: z.string(),
+        text: z.string().min(1).optional(),
+        fran_svar_id: z.string().optional(),
+        till_falt_id: z.string().optional(),
+        orsak: z.string().min(1),
+        kalla: z.string(),
+      },
+      annotations: { ...skriv, idempotentHint: true },
+    },
+    async ({ ledtrad_id, text, fran_svar_id, till_falt_id, orsak, kalla }) => {
+      const rows = await db.read(LEDTRADAR);
+      const r = rows.find((x) => x["ledtråd_id"] === ledtrad_id && x["student_id"] === studentId);
+      if (!r) return fel(`Hittar ingen ledtråd ${ledtrad_id} för den här studenten.`);
+      if (fran_svar_id && !(await egetSvar(fran_svar_id))) return okantSvar(fran_svar_id);
+      if (till_falt_id && !(await faltIds()).has(till_falt_id)) return fel(`Fältet ${till_falt_id} finns inte. Kolla las_falt.`);
+      const andr: Record<string, string> = {};
+      if (text !== undefined && text.trim() !== r.Text) andr.Text = text.trim();
+      if (fran_svar_id !== undefined && fran_svar_id !== r["från_svar_id"]) andr["från_svar_id"] = fran_svar_id;
+      if (till_falt_id && till_falt_id !== r["till_fält_id"]) andr["till_fält_id"] = till_falt_id;
+      if (!Object.keys(andr).length) return fel("Inget att ändra.");
+      await db.update(LEDTRADAR, Number(r._rad), { ...andr, "Ändrad": stamp() });
+      await logga(
+        Object.entries(andr).map(([k, v]) => ({ flik: LEDTRADAR, id: ledtrad_id, kolumn: k, fore: r[k] ?? "", efter: v })),
+        orsak,
+        kalla,
+      );
+      const fran = andr["från_svar_id"] ? await egetSvar(andr["från_svar_id"]) : undefined;
+      return json({ ledtrad_id, andrat: andr, fran_text: fran?.Text ?? "" });
+    },
+  );
+
+  server.registerTool(
+    "jamfor_tavla",
+    {
+      title: "Jämför FigJam med databasen",
+      description:
+        "Skicka alla lappar i studentens FigJam (utom platshållare): nod-id, id ur plugindata (svar_id/ledtrad_id), " +
+        "fältets falt_id och texten. Svaret säger vad som skiljer och vad du ska göra: dubbletter som ärvt id, lappar utan id, " +
+        "ändrad text, flyttade lappar och rader som saknar lapp. Ändrar ingenting själv.",
+      inputSchema: {
+        lappar: z
+          .array(
+            z.object({
+              nod: z.string().optional(),
+              id: z.string().optional(),
+              falt_id: z.string().optional(),
+              text: z.string(),
+            }),
+          )
+          .max(1000),
+      },
+      annotations: las,
+    },
+    async ({ lappar }) => {
+      const [svar, ledtradar] = await Promise.all([db.read(SVAR), db.read(LEDTRADAR)]);
+      return json(jamforTavla(studentId, svar, ledtradar, lappar));
+    },
+  );
+
+  server.registerTool(
+    "markera_klar",
+    {
+      title: "Markera del som klar",
+      description:
+        "Studentens egen bedömning av att en del (canvas) känns klar, eller öppen igen. Bara när studenten säger det. " +
+        "Ett svar räcker om det är rätt svar, antalet spelar ingen roll.",
+      inputSchema: {
+        canvas_id: z.string().describe('T.ex. "who.me" eller "projekt.brief"'),
+        status: z.enum(["klar", "öppen"]),
+        kommentar: z.string().optional().describe("Varför den känns klar, med studentens ord"),
+        kalla: z.string(),
+      },
+      annotations: { ...skriv, idempotentHint: true },
+    },
+    async ({ canvas_id, status, kommentar, kalla }) => {
+      const canvasar = new Set((await db.read("Fält")).map((r) => r["canvas_id"]).filter(Boolean));
+      if (!canvasar.has(canvas_id)) return fel(`Delen ${canvas_id} finns inte. Giltiga: ${[...canvasar].join(", ")}`);
+      const rows = await db.read(KLART);
+      const r = rows.find((x) => x["student_id"] === studentId && x["canvas_id"] === canvas_id);
+      const values = { Status: status, Kommentar: (kommentar ?? "").trim(), "Källa": kalla.toLowerCase(), "Ändrad": stamp() };
+      if (r) await db.update(KLART, Number(r._rad), values);
+      else await db.append(KLART, { student_id: studentId, canvas_id, ...values });
+      return json({ canvas_id, status });
+    },
+  );
+
+  server.registerTool(
+    "lamna_synpunkt",
+    {
+      title: "Lämna synpunkt",
+      description:
+        "Sparar studentens synpunkt på kursen, verktyget eller samtalet till lärarna (fel, förslag, fråga, beröm). " +
+        "Med studentens ord. Fråga först om den ska skickas.",
+      inputSchema: {
+        text: z.string().min(1).max(4000),
+        typ: z.enum(["fel", "förslag", "fråga", "beröm", "övrigt"]),
+        kalla: z.string(),
+      },
+      annotations: skriv,
+    },
+    async ({ text, typ, kalla }) => {
+      const id = await nySynpunkt(db, studentId, text, typ, kalla);
+      return json({ sparad: id, till: "lärarna" });
     },
   );
 

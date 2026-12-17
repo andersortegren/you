@@ -11,7 +11,8 @@ const env = { SHEET_ID: "demo", GOOGLE_SA_EMAIL: "", GOOGLE_SA_KEY: "", LINK_SEC
 const db = demoDb();
 const sidor: Record<string, string> = {
   "index.html": "", "student.html": "/student/ada",
-  "aktivitet.html": "/aktivitet", "kurs.html": "/kurs", "karta.html": "/karta", "synk.html": "/synk", "lankar.html": "/lankar",
+  "aktivitet.html": "/aktivitet", "kurs.html": "/kurs", "karta.html": "/karta", "synpunkter.html": "/synpunkter", "synk.html": "/synk",
+  "backup.html": "/backup", "lankar.html": "/lankar",
 };
 const karta = readFileSync(new URL("../../kurs-karta.md", import.meta.url), "utf8");
 for (const [fil, p] of Object.entries(sidor)) {

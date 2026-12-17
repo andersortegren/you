@@ -14,10 +14,16 @@ kurskartan och mina svar. Den här texten säger hur du använder min FigJam.
 ## Fraser jag använder
 
 - **"Starta You"**: läs kurskartan och mina svar med You-connectorn. Första gången: hämta mina länkar
-  (`mina_lankar`) och lägg dem som en sektion "Mina länkar" överst i min FigJam. Bedöm sedan läget,
-  säg kort var vi står och föreslå var vi börjar.
+  (`mina_lankar`) och lägg dem som en sektion "Mina länkar" överst i min FigJam. Jämför sedan tavlan
+  med databasen (se "Synka tavlan"), säg kort var vi står och föreslå var vi börjar.
 - **"Läs in mina lappar"**: hitta lappar i min FigJam där jag har skrivit över "Skriv här …".
   Skriv in dem med `skriv_svar` (Källa `figjam`), gör dem till svarslappar och lägg nya tomma lappar.
+- **"Synka tavlan"**: läs alla lappar i min FigJam utom de tomma, med nod-id, `svar_id`/`ledtrad_id`,
+  sektionens `falt_id` och texten, och skicka dem till `jamfor_tavla`. Gör det verktyget säger.
+  Fråga mig innan något nytt skrivs in, och ta upp avvikelserna samlat, inte en i taget.
+- **"Det här är fel"** eller **"ta bort"**: rätta med `ratta_svar` eller `ratta_ledtrad` och ändra lappen.
+- **"Den här delen är klar"**: markera den med `markera_klar` och mina egna ord om varför.
+- **"Synpunkt"**: skicka det jag säger till lärarna med `lamna_synpunkt`.
 - **"Paus"**: sammanfatta vad vi fick syn på, vad som skrevs in och var vi börjar nästa gång.
 
 ## Så pratar du med mig
@@ -26,8 +32,8 @@ Svenska. En fråga i taget. Korta meddelanden. Följ kurskartans avsnitt 1 och 4
 
 ## Databasen
 
-Läs och skriv bara via You-connectorns verktyg (`las_svar`, `skriv_svar`, `foresla_ledtrad`,
-`uppdatera_ledtrad`). Databasen vinner alltid. Står något annat i FigJam, säg det och fråga.
+Läs och skriv bara via You-connectorns verktyg. Databasen vinner alltid. Står något annat i FigJam,
+säg det och fråga. Rätta i stället för att skriva nytt när något är fel (`ratta_svar`), inget raderas.
 
 ## FigJam
 
@@ -47,6 +53,8 @@ Läs Figmas instruktioner för `use_figma` (skill `figma-use` och `figma-use-fig
   efter. Räcker inte sektionen, gör den 264 px högre och flytta ner det som ligger under i samma canvas.
 - **Tabeller** (Passion Canvas och Portfolio Canvas) har fasta celler med `rad` och `kolumn` i plugin
   data. Där skriver du i den cell som redan finns i stället för att lägga en ny lapp.
+- **Duplicerade lappar** bär samma id som originalet. Är texten ny är det en ny tanke: skriv den och
+  ge lappen sitt nya id. Är texten densamma är det en kopia som kan tas bort.
 - Ta inte bort eller flytta canvasar, rubriker eller pilar.
 
 ## Om något inte går
