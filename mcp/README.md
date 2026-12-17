@@ -13,7 +13,8 @@ Ger Claude och ChatGPT tillgång till kursens kunskap (`kurs-karta.md`) och stud
 | `skriv_svar` | Lägger till svar (`<student_id>-0001` …). Skriver aldrig över |
 | `foresla_ledtrad` | Lägger till ledtråd (`<student_id>-L0001`), status förslag |
 | `uppdatera_ledtrad` | Sätter bekräftad/avfärdad och Blev_svar_id |
-| `mina_lankar` | Studentens testsida och Andras bild-länk, plus meddelandet att skicka |
+| `mina_lankar` | Studentens testsida, Andras bild-länk och exportsidan, plus meddelandet att skicka |
+| `exportera` | Snapshot av allt studenten har i databasen som Markdown, briefen först. Underlag för en presentation |
 
 Prompten `intervju` startar ett samtal (syns som snabbkommando i Claude).
 
@@ -28,6 +29,9 @@ Prompten `intervju` startar ett samtal (syns som snabbkommando i Claude).
   och tre öppna frågor, skrivs till `who.me.andras-bild` med Källa `andra`. Namnet på den som svarar sparas inte.
 - Test- och andranyckeln är egna HMAC-nycklar, så en delad testlänk ger inte åtkomst till MCP:n.
   Frågorna ligger i `src/test/` (svensk Big Five från `@alheimsins/b5-johnson-120-ipip-neo-pi-r`, MIT).
+- Export: `https://<worker>/test/<student_id>/<testnyckel>/export` är studentens snapshot: kreativa briefen först
+  (tomma underlagsfält visar kursens svar märkta "inte bekräftat"), sedan alla svar per canvas. Knapp för Skriv ut → PDF,
+  och `?format=md` laddar ner samma sak som Markdown-fil. Länkas från testsidans meny och `mina_lankar`.
 - Lärare: `https://<worker>/larare/<LINK_SECRET>` listar alla studenter i Studenter-fliken med MCP-, test- och Andras bild-länkar.
 
 ## Driftsättning

@@ -59,7 +59,7 @@ export async function hantera(req: Request, env: Env, db: Db, kartaText: string)
     return transport.handleRequest(req);
   }
 
-  if (delar[0] === "test" || delar[0] === "andra") return hanteraTest(req, delar, env.LINK_SECRET, db);
+  if (delar[0] === "test" || delar[0] === "andra") return hanteraTest(req, delar, env.LINK_SECRET, db, kartaText);
 
   return text("You · MCP-server för kursen You (Berghs).\n", url.pathname === "/" ? 200 : 404);
 }

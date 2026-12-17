@@ -63,7 +63,7 @@ const txt = (r: any) => r.content[0].text as string;
 test("verktyg och karta", async () => {
   const c = await klient(new FakeDb());
   const tools = (await c.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(tools, ["foresla_ledtrad", "las_falt", "las_karta", "las_svar", "skriv_svar", "uppdatera_ledtrad"]);
+  assert.deepEqual(tools, ["exportera", "foresla_ledtrad", "las_falt", "las_karta", "las_svar", "skriv_svar", "uppdatera_ledtrad"]);
   assert.match(txt(await c.callTool({ name: "las_karta", arguments: {} })), /## 5\. Mättnad/);
   const me = txt(await c.callTool({ name: "las_karta", arguments: { avsnitt: "who.me" } }));
   assert.match(me, /^### who\.me · Me Canvas/);

@@ -3,7 +3,7 @@
 import { BIGFIVE } from "./bigfive-sv.ts";
 import { KORT, MINI_IPIP, OPPNA, RELATIONER, RIASEC, SKALA_GARNA, SKALA_STAMMER } from "./fragor.ts";
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const data = (o: unknown) => JSON.stringify(o).replace(/</g, "\\u003c");
 
@@ -26,7 +26,7 @@ p.lead{color:#555;margin:0 0 24px}.kort{background:#fff;border-radius:12px;paddi
 textarea{min-height:90px}ul.res{padding-left:20px}li{margin:6px 0}.liten{font-size:14px;color:#666}
 blockquote{margin:0;padding:12px 16px;background:#fff;border-left:4px solid #f2c14e;border-radius:4px}`;
 
-function sida(titel: string, kropp: string): string {
+export function sida(titel: string, kropp: string): string {
   return `<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${esc(titel)} · You</title><style>${CSS}</style></head><body><main>${kropp}</main></body></html>`;
 }
@@ -46,6 +46,9 @@ ${t("varden", "Värdekort", "20 kort, ca 10 min", "Vad ett jobb måste ge dig. D
 <h2>Andras bild</h2>
 <p>Skicka det här till din buddy och till en person utanför Berghs som har sett dig arbeta.</p>
 <blockquote id="m">${esc(medd)}</blockquote>
+<h2>Exportera</h2>
+<p>En snapshot av allt i din databas, med briefen först. Spara som PDF eller ladda ner som Markdown och bygg en presentation kring den.</p>
+<p><a class="knapp" href="${esc(o.bas)}/export">Öppna exporten</a></p>
 <p><button class="knapp ljus" onclick="navigator.clipboard.writeText(document.getElementById('m').innerText).then(()=>this.textContent='Kopierat')">Kopiera meddelandet</button></p>`,
   );
 }
