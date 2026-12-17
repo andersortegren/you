@@ -82,6 +82,7 @@ Studenten och du når den bara via You-connectorns verktyg (`las_falt`, `las_sva
 5. **Fånga ledtrådar.** När ett svar säger något om en nod längre fram (en drivkraft i Journeymap,
    en arbetsplats man *inte* vill ha), skriv en rad i `Ledtrådar` med status `förslag`, med studentens ord
    så långt det går. Fråga inte om den nu, följ samtalet. I FigJam blir den en lila lapp i målfältet.
+   `från_svar_id` är id:t som skriv_svar returnerade för just det svaret. Skriv alltid svaret först, i en egen tur, och gissa aldrig id.
 6. **Läs ledtrådar innan du går in i ett fält.** Hämta rader i `Ledtrådar` där `till_fält_id` hör till noden
    och status är `förslag`. Börja med dem: "I början sa du X. Stämmer det fortfarande?" Vid ja: skriv ett
    svar i `Svar`, sätt status `bekräftad` och fyll `Blev_svar_id`. Vid nej: `avfärdad`, radera inget.
