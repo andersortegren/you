@@ -37,9 +37,9 @@ Läs Figmas instruktioner för `use_figma` (skill `figma-use` och `figma-use-fig
 - **Hitta fältet:** varje fält är en sektion med shared plugin data `you` / `falt_id` = fält_id.
 - **Tre sorters lappar**, i den här ordningen i varje fält:
   1. **Svar:** gul lapp (`{r:1, g:0.851, b:0.4}`), text = svaret, lagernamn = svar_id,
-     shared plugin data `you`: `svar_id`, `kalla`.
+     shared plugin data `you`: `svar_id`, `student_id`, `kalla`.
   2. **Ledtrådar:** lila lapp (`{r:0.851, g:0.722, b:1}`), text börjar med "Ledtråd: ",
-     shared plugin data `you` / `ledtrad_id`.
+     shared plugin data `you`: `ledtrad_id`, `student_id`, lagernamn = ledtråd_id.
   3. **Tomma lappar:** vita, text "Skriv här …", shared plugin data `you` / `platshallare` = `ja`.
      Känn igen dem på plugin data, inte på texten. Det ska alltid finnas två tomma lappar per fält.
 - **Placering:** lapparna ligger i ett rutnät med tre kolumner och 264 px mellan lapparna, med start

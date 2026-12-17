@@ -22,7 +22,7 @@ Lägg till en rad i Studenter. Den personliga länken syns sedan i lärarlistan.
   egen Education-plan ger 200 anrop/dag. Kontrollera att kopian hamnar där och inte i ett Starter-team.
 - Räcker gratiskontot i Claude för en hel session (meddelandegräns, connectors)?
 - Klarar Claude att bara röra sina egna rader?
-- Om kurs-karta.md ändras i repot måste kopian i Drive uppdateras.
+- Kurskartan byggs in i MCP-servern vid varje deploy från main. Kopian i Drive behövs inte längre.
 
 ## Notera per steg
 | Steg | Tid | Fastnade / gissade | Åtgärd |
