@@ -445,7 +445,8 @@ export function byggServer(opts: {
       {
         title: "Studentens länkar",
         description:
-          "Studentens personliga länkar: testsidan (Big Five, RIASEC, värdekort för Me Canvas spår 3) och Andras bild " +
+          "Studentens personliga länkar: startsidan (studentens dashboard: var hen står per del, vägarna framåt och testerna " +
+          "Big Five, RIASEC, värdekort för Me Canvas spår 3) och Andras bild " +
           "(skickas till buddyn och en person utanför Berghs). Resultaten skrivs direkt till databasen.",
         inputSchema: {},
         annotations: las,
@@ -453,7 +454,8 @@ export function byggServer(opts: {
       async () => {
         const l = await lankar();
         return json({
-          testsida: l.test,
+          startsida: l.test,
+          testsida: l.test, // samma sida som startsida, kvar för äldre instruktioner
           andras_bild: l.andra,
           export: l.export,
           meddelande_till_andra:
