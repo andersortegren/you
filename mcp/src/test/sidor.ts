@@ -52,11 +52,15 @@ ${t("varden", "Värdekort", "20 kort, ca 10 min", "Vad ett jobb måste ge dig. D
 <p><a class="knapp" href="${esc(o.bas)}/export">Öppna exporten</a></p>`;
 }
 
-export function meny(o: { fornamn: string; bas: string; andraUrl: string; gjort: string[] }): string {
+// Startsidan utan Kom igång och utan MCP-länken, så att länken kan ligga i FigJam. dash = vagar + framsteg ur src/startsida.ts.
+export function meny(o: { fornamn: string; bas: string; andraUrl: string; gjort: string[]; dash?: string; css?: string }): string {
   return sida(
-    "Personlighet",
-    `<h1>Hej ${esc(o.fornamn)}</h1>
-<p class="lead">Tre tester för Me Canvas, spår 3. De säger inte vem du är, men ger dig ord för hur du fungerar. Resultaten bedöms aldrig. Gör dem gärna vid olika tillfällen. Resultatet sparas i din databas, och sedan pratar du med Claude om vad som stämmer och vad som skaver.</p>
+    "Startsida",
+    `${o.css ? `<style>${o.css}</style>` : ""}<h1>Hej ${esc(o.fornamn)}</h1>
+<p class="lead">Det här är din startsida i You. Här ser du var du står i kursen. Du tar dig framåt på två sätt: i samtal med din AI eller på din FigJam. Båda skriver till samma databas, så du kan växla fritt.</p>
+${o.dash ?? ""}
+<h2>Personlighetstester</h2>
+<p class="liten">Tre tester för Me Canvas, spår 3. De säger inte vem du är, men ger dig ord för hur du fungerar. Resultaten bedöms aldrig. Gör dem gärna vid olika tillfällen. Resultatet sparas i databasen, och sedan pratar du med din AI om vad som stämmer och vad som skaver.</p>
 ${mittInnehall(o)}`,
   );
 }

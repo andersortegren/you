@@ -1,5 +1,5 @@
 // /hem/<student>/<nyckel> är personens startsida: "Kom igång" (FigJam, You-connectorn, projektinstruktionen)
-// och "Mina länkar" (testerna, Andras bild, exporten). Sidan visar MCP-länken och har därför en egen nyckel.
+// och dashboarden (src/startsida.ts), testerna, Andras bild och exporten. Sidan visar MCP-länken och har därför en egen nyckel.
 // POST /hem/<student>/<nyckel>/figjam sparar länken till personens FigJam i Studenter.
 // POST /hem/<student>/<nyckel>/synpunkt sparar en synpunkt i fliken Synpunkter (Källa sida).
 
@@ -8,6 +8,8 @@ import type { Db } from "./sheets.ts";
 import { nySynpunkt } from "./server.ts";
 import { FALT_TEST, TECKEN, TESTER, lankar } from "./test/routes.ts";
 import { esc, mittInnehall, sida } from "./test/sidor.ts";
+import { DASH_CSS, framsteg, lasLage, vagar } from "./startsida.ts";
+import type { StudentLage } from "./admin/data.ts";
 
 export const FIGJAM_MALL = "https://www.figma.com/board/Y6boUJFeCkToHkfPQhsYGe";
 export const PLATSHALLARE = "KLISTRA IN LÄNKEN TILL DIN FIGJAM HÄR";
@@ -72,8 +74,10 @@ export async function hanteraHem(req: Request, delar: string[], secret: string, 
     (r) => r["student_id"] === studentId && r["fält_id"] === FALT_TEST && r["Källa"] === "test",
   );
   const gjort = TESTER.filter((t) => mina.some((r) => r["Text"].startsWith(TECKEN[t])));
+  const lage = await lasLage(db, studentId);
   return html(
     hemSida({
+      lage,
       fornamn: (rad["Namn"] || studentId).trim().split(/\s+/)[0],
       studentId,
       mcp,
@@ -87,6 +91,7 @@ export async function hanteraHem(req: Request, delar: string[], secret: string, 
 }
 
 export function hemSida(o: {
+  lage: StudentLage | null;
   fornamn: string; studentId: string; mcp: string; testBas: string; andraUrl: string; gjort: string[];
   figjam: string; instruktion: string;
 }): string {
@@ -120,15 +125,14 @@ export function hemSida(o: {
 <p>Öppna en ny chatt i projektet och skriv <b>Starta You</b>. Din AI läser kursen och dina svar, säger var du står och föreslår var ni börjar. Skriv <b>paus</b> när du vill sluta för dagen.</p>`),
   ].join("\n");
 
-  const figjamLank = o.figjam
-    ? `<p><a class="knapp ljus" href="${esc(o.figjam)}" target="_blank" rel="noopener">Öppna min FigJam</a></p>`
-    : `<p class="liten">Din FigJam visas här när du har sparat länken i steg 1.</p>`;
   return sida(
-    "Start",
-    `<h1>Hej ${esc(o.fornamn)}</h1>
-<p class="lead">Det här är din startsida för You. Spara den som bokmärke och dela den inte, den innehåller din personliga You-länk.</p>
+    "Startsida",
+    `<style>${DASH_CSS}</style><h1>Hej ${esc(o.fornamn)}</h1>
+<p class="lead">Det här är din startsida i You. Här ser du var du står i kursen. Du tar dig framåt på två sätt: i samtal med din AI eller på din FigJam. Båda skriver till samma databas, så du kan växla fritt. Spara sidan som bokmärke och dela den inte, den innehåller din personliga You-länk.</p>
 <details id="komIgang" open><summary><h2 style="display:inline">Kom igång</h2> <span class="liten" id="komStatus">Gör det här en gång, ca 10 minuter.</span></summary>
 ${kom}</details>
+${vagar(o.figjam)}
+${o.lage ? framsteg(o.lage) : ""}
 <h2>Bra att säga till din AI</h2>
 <div class="kort"><ul class="fraser">
 <li><b>Starta You</b>: läser kursen och dina svar, synkar tavlan och föreslår var ni börjar.</li>
@@ -138,8 +142,6 @@ ${kom}</details>
 <li><b>Den här delen är klar</b>: du bestämmer själv när en del räcker, ett enda bra svar kan vara nog.</li>
 <li><b>Synpunkt</b>: skickar det du säger till lärarna.</li>
 <li><b>Paus</b>: sammanfattar och säger var ni börjar nästa gång.</li></ul></div>
-<h2>Mina länkar</h2>
-<div id="minFigjam">${figjamLank}</div>
 <h2>Personlighetstester</h2>
 <p class="liten">Till Me Canvas, spår 3. Resultatet sparas i databasen, sedan pratar du med din AI om vad som stämmer och vad som skaver.</p>
 ${mittInnehall({ bas: o.testBas, andraUrl: o.andraUrl, gjort: o.gjort })}

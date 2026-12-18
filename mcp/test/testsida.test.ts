@@ -155,3 +155,21 @@ test("lankar() ger startsidans adress", async () => {
   const l = await lankar("hemlis", "https://x.dev", "pilot");
   assert.match(l.hem, /^https:\/\/x\.dev\/hem\/pilot\//);
 });
+
+test("startsidan är en dashboard: läge per del, briefen som mål, båda vägarna", async () => {
+  const { hemNyckel } = await import("../src/auth.ts");
+  const { demoDb } = await import("./demo-db.ts");
+  const db = demoDb();
+  const sidor = [
+    await (await hantera(req(`/hem/ada/${await hemNyckel("hemlis", "ada")}`), env, db, "", new Date(), "x")).text(),
+    await (await hantera(req(`/test/ada/${await testNyckel("hemlis", "ada")}`), env, db, "")).text(),
+  ];
+  for (const s of sidor) {
+    assert.match(s, /<title>Startsida · You<\/title>/);
+    assert.match(s, /Ta dig framåt[\s\S]*Prata med din AI[\s\S]*Arbeta på din FigJam/);
+    assert.match(s, /Där du står[\s\S]*Målet: din kreativa brief[\s\S]*Journeymap to Berghs/);
+    assert.match(s, /class="niva (tom|påbörjad|klar)"/);
+  }
+  // MCP-länken finns bara på /hem.
+  assert.ok(sidor[0].includes("/mcp/ada/") && !sidor[1].includes("/mcp/ada/"));
+});
