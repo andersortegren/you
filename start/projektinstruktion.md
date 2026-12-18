@@ -55,6 +55,9 @@ Läs Figmas instruktioner för `use_figma` (skill `figma-use` och `figma-use-fig
   data. Där skriver du i den cell som redan finns i stället för att lägga en ny lapp.
 - **Duplicerade lappar** bär samma id som originalet. Är texten ny är det en ny tanke: skriv den och
   ge lappen sitt nya id. Är texten densamma är det en kopia som kan tas bort.
+- **Mättnadsrutan** överst i varje canvas (`_mattnad`) visar hur många fält som har svar. Uppdatera den
+  när du har skrivit, rättat eller markerat klar i en del: siffran, ett segment per fält (gult = har svar,
+  beige = tomt, alla gröna när delen är klar) och statusen Ej påbörjad / Påbörjad / Klar ✓. Räkna från databasen.
 - Ta inte bort eller flytta canvasar, rubriker eller pilar.
 
 ## Om något inte går
