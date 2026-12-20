@@ -1,6 +1,6 @@
 ---
 namn: You · kurskarta för LLM-intervju
-version: 0.5.0 (2026-12-17: studenten avgör när en del är klar, rättningar och dölj, jamfor_tavla för FigJam, synpunkter; Ville och deadline utanför kartan)
+version: 0.5.1 (2026-12-18: mättnadsruta överst i varje canvas i FigJam. 2026-12-17: studenten avgör när en del är klar, rättningar och dölj, jamfor_tavla för FigJam, synpunkter; Ville och deadline utanför kartan)
 källa_för: kursens logik (vad vi vill förstå, hur delarna hänger ihop, när bilden räcker)
 inte_källa_för: studentens svar och kursens fältlista (båda i databasen "You · databas", ett Google Sheet)
 ---
@@ -118,6 +118,11 @@ Studenten och du når den bara via You-connectorns verktyg, som bara visar och s
      - *Saknar lapp:* lägg till lappen (t.ex. testresultat med Källa `test` eller `andra`). Har studenten tagit bort den med flit: dölj svaret.
      Ta upp avvikelserna i klump och kort ("Tre lappar har du skrivit själv, ska de med?"), inte en i taget. Databasen vinner,
      men en lapp som bara finns på tavlan kan vara studentens egen tanke, så kasta den aldrig utan att fråga.
+   - *Mättnadsrutan:* överst i varje canvas finns en ruta (sektion-barn `_mattnad`, plugindata `mattnad` = canvas_id).
+     När du har skrivit, rättat eller markerat klar i en del: uppdatera den i samma tur. `_antal` = "X av N fält har svar",
+     ett segment `_seg <fält_id>` per fält (gult `r 1, g 0.851, b 0.4` = har svar, beige `#ECE3CF` = tomt, alla gröna
+     `#5DB075` när delen är klar), `_status` = Ej påbörjad / Påbörjad / Klar ✓, `_detaljer` = antal svar och ledtrådar.
+     Räkna från databasen (`las_svar`), inte från lapparna. Ändra inte rutans storlek eller läge.
 
 ---
 

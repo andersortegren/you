@@ -7,6 +7,7 @@ import type { Db } from "../sheets.ts";
 import { filnamn, lasSnapshot, snapshotMarkdown, snapshotSida } from "../export.ts";
 import { Ogiltigt, andra, bigFive, riasec, varden } from "./poang.ts";
 import { andraSida, meny, test } from "./sidor.ts";
+import { DASH_CSS, framsteg, lasLage, vagar } from "../startsida.ts";
 
 export const FALT_TEST = "who.me.personlighet";
 export const FALT_ANDRA = "who.me.andras-bild";
@@ -81,7 +82,9 @@ export async function hanteraTest(
     );
     const gjort = TESTER.filter((t) => mina.some((r) => r["Text"].startsWith(TECKEN[t])));
     const { andra: andraUrl } = await lankar(secret, url.origin, studentId);
-    return html(meny({ fornamn: namn, bas, andraUrl, gjort }));
+    const l = await lasLage(db, studentId);
+    const dash = l ? vagar(l.student.figjam, "Din FigJam visas här när du har sparat länken på sidan Kom igång.") + framsteg(l) : "";
+    return html(meny({ fornamn: namn, bas, andraUrl, gjort, dash, css: DASH_CSS }));
   }
 
   if (del === "export" && req.method === "GET") {
