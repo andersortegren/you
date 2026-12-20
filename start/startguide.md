@@ -11,8 +11,10 @@ Figma Education. Bocka av när du är klar.
 
 ## 2. Din FigJam
 
-- [ ] Öppna [kursens FigJam-mall](https://www.figma.com/board/Y6boUJFeCkToHkfPQhsYGe) och välj **Duplicate** (Duplicera).
-  Kopian hamnar bland dina filer. Kontrollera att den ligger i ditt Education-team.
+- [ ] Logga in på Figma med ditt eget konto. Öppna [kursens FigJam-mall](https://www.figma.com/board/Y6boUJFeCkToHkfPQhsYGe),
+  klicka på filnamnet högst upp och välj **Duplicate to your drafts**.
+- [ ] Kolla var kopian hamnade. Den ska ligga i ditt eget konto eller Education-team, inte i en organisation
+  du är med i genom jobb eller en byrå. Hamnade den fel: ta bort den och säg till läraren.
 - [ ] Kopiera länken till din kopia.
 
 ## 3. Claude
@@ -23,6 +25,16 @@ Figma Education. Bocka av när du är klar.
   länk från läraren. Dela inte den länken, den ger åtkomst till dina svar.
 - [ ] Skapa ett projekt som heter **You**. Klistra in [projektinstruktionen](https://docs.google.com/document/d/1y0BJorRtybbWAvu60UkBUVS3Sv4Dhp2C7CtLP9c-AIc/edit) som
   projektets instruktion och klistra in länken till din FigJam där det står.
+
+### Eller ChatGPT
+
+- [ ] Gå till chatgpt.com i webbläsaren (inte datorappen, gratiskontot räcker). Öppna **Plugins**, klicka på **+** och välj
+  **Add custom MCP server**.
+- [ ] Döp den till **You**, klistra in din personliga länk som URL, välj **No authentication**, bocka i
+  varningen och klicka **Create as a plugin**.
+- [ ] Skapa ett projekt som heter **You**. Instruktionen går inte att lägga in när projektet skapas:
+  öppna projektet efteråt, gå till projektets meny, **Instruktioner**, och klistra in den där.
+- [ ] I chatten: skriv **@** och välj You.
 
 ## 4. Starta
 

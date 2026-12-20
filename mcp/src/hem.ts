@@ -99,9 +99,10 @@ export function hemSida(o: {
     `<div class="kort steg" data-steg="${n}"><div class="q"><label><input type="checkbox" data-klar="${n}"> ${n}. ${rubrik}</label></div>${kropp}</div>`;
   const kom = [
     steg(1, "Gör en egen FigJam", `
-<p>Öppna kursens FigJam-mall, klicka på filnamnet högst upp och välj <b>Duplicate</b>. Kopian hamnar bland dina egna filer.</p>
-<p class="liten">Lägg kopian i ett team där du har en betald plats eller Figma Education. På gratisplanen räcker Figma-kopplingen bara till några få ändringar i månaden.</p>
+<p>Logga in på Figma med <b>ditt eget konto</b> och öppna kursens FigJam-mall. Klicka på filnamnet högst upp och välj <b>Duplicate to your drafts</b>.</p>
+<p>Kolla var kopian hamnade. Den ska ligga i <b>ditt eget konto eller team</b>, helst där du har Figma Education. Om den hamnar i en organisation du är med i genom jobb eller en byrå (till exempel North Alliance) är den inte din: ta bort den kopian och säg till läraren.</p>
 <p><a class="knapp ljus" href="${FIGJAM_MALL}" target="_blank" rel="noopener">Öppna FigJam-mallen</a></p>
+<p class="liten">På Figmas gratisplan räcker Figma-kopplingen bara till några få ändringar i månaden, så lägg filen där du har Education eller en betald plats.</p>
 <p>Klistra sedan in länken till din kopia här, så kommer den med i instruktionen i steg 3:</p>
 <div class="rad" style="margin-top:0"><input id="figjam" type="url" placeholder="https://www.figma.com/board/…" value="${esc(o.figjam)}"><button class="knapp" id="sparaFigjam">Spara</button></div>
 <p class="liten" id="figjamStatus">${o.figjam ? "Sparad." : ""}</p>`),
@@ -113,12 +114,15 @@ export function hemSida(o: {
 <li>Gå till <b>Inställningar</b>, <b>Connectors</b> och välj <b>Lägg till anpassad connector</b>.</li>
 <li>Döp den till <b>You</b>, klistra in länken och spara.</li>
 <li>Koppla också <b>Figma</b> i samma vy och logga in. Då kan Claude skriva i din FigJam.</li></ol></details>
-<details><summary><b>ChatGPT</b></summary><ol>
-<li>Gå till <b>Inställningar</b>, <b>Appar och connectors</b>, <b>Avancerat</b> och slå på <b>Utvecklarläge</b>.</li>
-<li>Skapa en ny connector, döp den till <b>You</b>, klistra in länken som adress och välj ingen autentisering.</li>
-<li>Slå på You i chatten innan du börjar. FigJam-delen fungerar bäst i Claude.</li></ol></details>`),
+<details><summary><b>ChatGPT</b> (på chatgpt.com i webbläsaren, gratiskontot räcker)</summary><ol>
+<li>Öppna <b>Plugins</b> i sidomenyn, klicka på <b>+</b> (eller <b>Add</b>) och välj <b>Add custom MCP server</b>.</li>
+<li>Döp den till <b>You</b> och klistra in länken som adress (URL).</li>
+<li>Välj <b>ingen autentisering</b> (No authentication), bocka i att du förstår varningen och klicka <b>Create as a plugin</b>.</li>
+<li>I chatten: skriv <b>@</b> och välj You innan du börjar. FigJam-delen fungerar bäst i Claude.</li></ol>
+<p class="liten">Använd webben. I ChatGPT-appen på datorn ser formuläret annorlunda ut (STDIO, Streamable HTTP, bearer token) och hör till Codex. Om du ändå använder det: välj <b>Streamable HTTP</b>, klistra in länken som URL och lämna övriga fält tomma. Den vägen är inte testad med You. Hittar du inte Plugins, säg till läraren.</p></details>`),
     steg(3, "Skapa ett projekt som heter You", `
-<p>Skapa ett nytt projekt och döp det till <b>You</b>. Kopiera instruktionen och klistra in den som projektets instruktion. Den säger hur din AI ska använda din FigJam.</p>
+<p>Skapa ett nytt projekt och döp det till <b>You</b>. Kopiera sedan instruktionen och klistra in den som projektets instruktion. Den säger hur din AI ska använda din FigJam.</p>
+<p class="liten">I ChatGPT går det inte att lägga in instruktionen när projektet skapas. Skapa projektet först, öppna det och klicka på projektets meny (tre prickar eller kugghjulet), välj <b>Instruktioner</b> och klistra in där.</p>
 <p><button class="knapp ljus" data-kopiera="instruktion">Kopiera instruktionen</button> <span class="liten" id="instrStatus"></span></p>
 <details><summary class="liten">Visa texten</summary><pre id="instruktion"></pre></details>`),
     steg(4, "Starta", `
