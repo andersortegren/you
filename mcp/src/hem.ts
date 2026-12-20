@@ -121,12 +121,12 @@ export function hemSida(o: {
 <li>Gå till <b>Inställningar</b>, <b>Connectors</b> och välj <b>Lägg till anpassad connector</b>.</li>
 <li>Döp den till <b>You</b>, klistra in länken och spara.</li>
 <li>Koppla också <b>Figma</b> i samma vy och logga in. Då kan Claude skriva i din FigJam.</li></ol></details>
-<details><summary><b>ChatGPT</b> (på chatgpt.com i webbläsaren)</summary><ol>
+<details><summary><b>ChatGPT</b> (på chatgpt.com i webbläsaren, gratiskontot räcker)</summary><ol>
 <li>Öppna <b>Plugins</b> i sidomenyn, klicka på <b>+</b> (eller <b>Add</b>) och välj <b>Add custom MCP server</b>.</li>
 <li>Döp den till <b>You</b> och klistra in länken som adress (URL).</li>
 <li>Välj <b>ingen autentisering</b> (No authentication), bocka i att du förstår varningen och klicka <b>Create as a plugin</b>.</li>
 <li>I chatten: skriv <b>@</b> och välj You innan du börjar. FigJam-delen fungerar bäst i Claude.</li></ol>
-<p class="liten">Använd webben. I ChatGPT-appen på datorn ser formuläret annorlunda ut (STDIO, Streamable HTTP, bearer token) och hör till Codex. Om du ändå använder det: välj <b>Streamable HTTP</b>, klistra in länken som URL och lämna övriga fält tomma. Den vägen är inte testad med You. Hittar du inte Plugins kan det bero på din plan eller arbetsyta, säg till läraren.</p></details>`),
+<p class="liten">Använd webben. I ChatGPT-appen på datorn ser formuläret annorlunda ut (STDIO, Streamable HTTP, bearer token) och hör till Codex. Om du ändå använder det: välj <b>Streamable HTTP</b>, klistra in länken som URL och lämna övriga fält tomma. Den vägen är inte testad med You. Hittar du inte Plugins, säg till läraren.</p></details>`),
     steg(3, "Skapa ett projekt som heter You", `
 <p>Skapa ett nytt projekt och döp det till <b>You</b>. Kopiera sedan instruktionen och klistra in den som projektets instruktion. Den säger hur din AI ska använda din FigJam.</p>
 <p class="liten">I ChatGPT går det inte att lägga in instruktionen när projektet skapas. Skapa projektet först, öppna det och klicka på projektets meny (tre prickar eller kugghjulet), välj <b>Instruktioner</b> och klistra in där.</p>

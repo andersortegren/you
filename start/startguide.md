@@ -29,7 +29,7 @@ Figma Education. Bocka av när du är klar.
 
 ### Eller ChatGPT
 
-- [ ] Gå till chatgpt.com i webbläsaren (inte datorappen). Öppna **Plugins**, klicka på **+** och välj
+- [ ] Gå till chatgpt.com i webbläsaren (inte datorappen, gratiskontot räcker). Öppna **Plugins**, klicka på **+** och välj
   **Add custom MCP server**.
 - [ ] Döp den till **You**, klistra in din personliga länk som URL, välj **No authentication**, bocka i
   varningen och klicka **Create as a plugin**.
