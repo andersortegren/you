@@ -5,8 +5,6 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   // kurs-karta.md byggs in som text vid varje deploy
-  // Statiska filer i public/, t.ex. FigJam-mallen som fil (/filer/you-mall.jam)
-  "assets": { "directory": "./public" },
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   // Backup av databasen varje natt kl. 03 svensk vintertid (02 UTC)
   "triggers": { "crons": ["0 2 * * *"] },

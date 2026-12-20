@@ -12,9 +12,6 @@ import { DASH_CSS, framsteg, lasLage, vagar } from "./startsida.ts";
 import type { StudentLage } from "./admin/data.ts";
 
 export const FIGJAM_MALL = "https://www.figma.com/board/Y6boUJFeCkToHkfPQhsYGe";
-// Reserv om "Duplicate to your drafts" lägger kopian i fel organisation: mallen som fil att importera.
-// Filen ligger i mcp/public/filer/ och serveras som statisk fil av Workern.
-export const FIGJAM_FIL = "/filer/you-mall.jam";
 export const PLATSHALLARE = "KLISTRA IN LÄNKEN TILL DIN FIGJAM HÄR";
 const FIGJAM_RE = /^https:\/\/(www\.)?figma\.com\/(board|file|design)\/[A-Za-z0-9]{10,}[^\s"'<>]*$/;
 
@@ -103,12 +100,8 @@ export function hemSida(o: {
   const kom = [
     steg(1, "Gör en egen FigJam", `
 <p>Logga in på Figma med <b>ditt eget konto</b> och öppna kursens FigJam-mall. Klicka på filnamnet högst upp och välj <b>Duplicate to your drafts</b>.</p>
-<p>Kolla var kopian hamnade. Den ska ligga i <b>ditt eget konto eller team</b>, helst där du har Figma Education. Om den hamnar i en organisation du är med i genom jobb eller en byrå (till exempel North Alliance) är den inte din: ta bort den kopian och använd filen nedan i stället.</p>
+<p>Kolla var kopian hamnade. Den ska ligga i <b>ditt eget konto eller team</b>, helst där du har Figma Education. Om den hamnar i en organisation du är med i genom jobb eller en byrå (till exempel North Alliance) är den inte din: ta bort den kopian och säg till läraren.</p>
 <p><a class="knapp ljus" href="${FIGJAM_MALL}" target="_blank" rel="noopener">Öppna FigJam-mallen</a></p>
-<details><summary class="liten">Hamnade kopian fel? Importera mallen som fil</summary><ol>
-<li><a href="${FIGJAM_FIL}" download>Ladda ner mallen</a> (en .jam-fil).</li>
-<li>Gå till din egen filvy i Figma, i rätt konto och team, och dra in filen i fönstret (eller välj <b>Import</b>).</li>
-<li>Öppna den nya filen. Det är din FigJam.</li></ol></details>
 <p class="liten">På Figmas gratisplan räcker Figma-kopplingen bara till några få ändringar i månaden, så lägg filen där du har Education eller en betald plats.</p>
 <p>Klistra sedan in länken till din kopia här, så kommer den med i instruktionen i steg 3:</p>
 <div class="rad" style="margin-top:0"><input id="figjam" type="url" placeholder="https://www.figma.com/board/…" value="${esc(o.figjam)}"><button class="knapp" id="sparaFigjam">Spara</button></div>

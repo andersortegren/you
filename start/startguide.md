@@ -14,8 +14,7 @@ Figma Education. Bocka av när du är klar.
 - [ ] Logga in på Figma med ditt eget konto. Öppna [kursens FigJam-mall](https://www.figma.com/board/Y6boUJFeCkToHkfPQhsYGe),
   klicka på filnamnet högst upp och välj **Duplicate to your drafts**.
 - [ ] Kolla var kopian hamnade. Den ska ligga i ditt eget konto eller Education-team, inte i en organisation
-  du är med i genom jobb eller en byrå. Hamnade den fel: ta bort den, ladda ner mallen som fil
-  (.jam, länk på din startsida) och dra in den i din egen filvy i Figma.
+  du är med i genom jobb eller en byrå. Hamnade den fel: ta bort den och säg till läraren.
 - [ ] Kopiera länken till din kopia.
 
 ## 3. Claude
